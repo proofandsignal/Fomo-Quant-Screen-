@@ -504,7 +504,7 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
   </section>
   <section class="view" id="v-config" role="tabpanel"><div id="config"></div></section>
 </main>
-<footer>FOMO Quant Screen Unified v0.3.3 RC е инструмент за проучване и paper тестове — не изпълнява реални сделки и не е финансов съвет. Данни: DEX Screener, GeckoTerminal/CoinGecko, Birdeye, FOMO API (по избор), X News API (по избор). Всичко се пази локално в този браузър. © 2026 Dragostin · Source-Available Noncommercial License 1.0 — комерсиална употреба само с разрешение.</footer>
+<footer>FOMO Quant Screen Unified v0.3.3 RC is a research and paper-testing tool — it does not execute real trades and is not financial advice. Data sources (subject to availability): DEX Screener, GeckoTerminal/CoinGecko, Birdeye, FOMO API (optional), X News API (optional). Data is stored locally in this browser. © 2026 Dragostin · Source-Available Noncommercial License 1.0 — commercial use requires permission.</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -728,7 +728,7 @@ const Store = {
       try {
         this.db = await new Promise((res, rej) => { const r = indexedDB.open('pumpcall-radar', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('IndexedDB blocked')); });
         this.kind = 'idb';
-      } catch (e) { Log.add('WARN', 'APP', 'STORAGE', 'IndexedDB недостъпна — ползвам localStorage (малка квота, споделена с другите github.io страници)', e && e.message); }
+      } catch (e) { Log.add('WARN', 'APP', 'STORAGE', 'IndexedDB unavailable — using localStorage (small quota shared with other github.io pages)', e && e.message); }
     }
     if (this.kind !== 'idb') this.kind = 'ls';
     try { if (navigator.storage && navigator.storage.persist) this.persisted = await navigator.storage.persist(); } catch (e) { }
@@ -761,13 +761,13 @@ const Store = {
     for (const k of old) { try { obj[k.slice(12)] = JSON.parse(localStorage.getItem(k)); } catch (e) { } }
     if (!have.paper) await this.setMany(obj, 'live');
     old.forEach(k => localStorage.removeItem(k));
-    Log.add('INFO', 'APP', 'STORAGE', `Преместих ${old.length} стари записа от localStorage в IndexedDB и освободих localStorage`);
+    Log.add('INFO', 'APP', 'STORAGE', `Moved ${old.length} old records from localStorage to IndexedDB and freed localStorage`);
   },
   async save(obj) {
     if (this.busy) { this.again = obj; return; }
     this.busy = true;
     try { await this.setMany(obj); if (!this.ok) Log.add('INFO', 'APP', 'STORAGE', 'Storage is working again'); this.ok = true; this.lastOk = Date.now(); this.lastErr = null; }
-    catch (e) { const was = this.ok; this.ok = false; this.lastErr = (e && (e.name || e.message)) || 'error'; if (was) Log.add('ERROR', 'APP', 'STORAGE', `Записът не мина (${this.lastErr}) — данните НЕ се пазят. Направи EXPORT BACKUP веднага.`, e && e.message); }
+    catch (e) { const was = this.ok; this.ok = false; this.lastErr = (e && (e.name || e.message)) || 'error'; if (was) Log.add('ERROR', 'APP', 'STORAGE', `Save failed (${this.lastErr}) — data is NOT being saved. EXPORT BACKUP immediately.`, e && e.message); }
     finally { this.busy = false; if (this.again) { const a = this.again; this.again = null; this.save(a); } }
   },
   async estimate() {
@@ -809,29 +809,29 @@ const API = {
         const ra = num(r.headers.get('Retry-After'), 0) * 1000;
         st.backoff = Math.min(300000, Math.max(ra, st.backoff ? st.backoff * 2 : 15000)); st.backoffUntil = Date.now() + st.backoff;
         st.err++; st.lastErr = '429'; st.lastErrTs = Date.now();
-        Log.add('WARN', src, 'RATE_LIMIT', `429 Too Many Requests — пауза ${Math.round(st.backoff / 1000)}s`, cleanUrl(url)); return null;
+        Log.add('WARN', src, 'RATE_LIMIT', `429 Too Many Requests — retry delay ${Math.round(st.backoff / 1000)}s`, cleanUrl(url)); return null;
       }
       if (!r.ok) {
         st.err++; st.lastErr = 'HTTP ' + r.status; st.lastErrTs = Date.now();
         if (r.status === 401 || r.status === 403) { st.backoff = 600000; st.backoffUntil = Date.now() + st.backoff; }
         else if (r.status >= 500) { st.backoff = Math.min(120000, (st.backoff || 10000) * 2); st.backoffUntil = Date.now() + st.backoff; }
-        const hint = (r.status === 401 || r.status === 403) ? ' — провери API ключа в CONFIG' : '';
+        const hint = (r.status === 401 || r.status === 403) ? ' — check the API key in CONFIG' : '';
         Log.add('ERROR', src, 'HTTP_' + r.status, `HTTP ${r.status}${hint}`, cleanUrl(url)); return null;
       }
       const txt = await r.text(); let j;
-      try { j = JSON.parse(txt); } catch (e) { st.err++; st.lastErr = 'PARSE'; st.lastErrTs = Date.now(); Log.add('ERROR', src, 'PARSE', 'Отговорът не е валиден JSON', cleanUrl(url) + ' :: ' + txt.slice(0, 160)); return null; }
+      try { j = JSON.parse(txt); } catch (e) { st.err++; st.lastErr = 'PARSE'; st.lastErrTs = Date.now(); Log.add('ERROR', src, 'PARSE', 'Response is not valid JSON', cleanUrl(url) + ' :: ' + txt.slice(0, 160)); return null; }
       st.ok++; st.lastOk = Date.now(); st.backoff = 0; st.lastErr = null; return j;
     } catch (e) {
       st.err++; const ab = e.name === 'AbortError'; st.lastErr = ab ? 'TIMEOUT' : 'NETWORK'; st.lastErrTs = Date.now();
       st.backoff = Math.min(120000, (st.backoff || 5000) * 2); st.backoffUntil = Date.now() + st.backoff;
-      Log.add('ERROR', src, ab ? 'TIMEOUT' : 'NETWORK', ab ? 'Timeout (12s)' : `Мрежова грешка или CORS блокиране (${e.message})`, cleanUrl(url)); return null;
+      Log.add('ERROR', src, ab ? 'TIMEOUT' : 'NETWORK', ab ? 'Timeout (12s)' : `Network error or CORS block (${e.message})`, cleanUrl(url)); return null;
     } finally { clearTimeout(to); }
   },
   due(tag, every) { const n = Date.now(), k = '_d_' + tag; if (!this[k] || n - this[k] >= every) { this[k] = n; return true; } return false; },
   health(src) { const st = S.api[src]; if (!st || !st.calls) return 'off'; if (Date.now() < st.backoffUntil) return st.ok ? 'warn' : 'err'; if (st.lastErr) return st.ok ? 'warn' : 'err'; return 'ok'; },
   avgLat(src) { const l = S.api[src]?.lat || []; return l.length ? l.reduce((a, b) => a + b, 0) / l.length : null; }
 };
-function schemaWarn(src, name, j) { Log.add('WARN', src, 'SCHEMA', `${name}: неочакван формат на отговора`, 'keys: ' + Object.keys(j || {}).slice(0, 14).join(',')); }
+function schemaWarn(src, name, j) { Log.add('WARN', src, 'SCHEMA', `${name}: unexpected response format`, 'keys: ' + Object.keys(j || {}).slice(0, 14).join(',')); }
 
 /* =====================================================================
    DISCOVERY + NORMALIZER
@@ -854,7 +854,7 @@ const Disc = {
 };
 function applyPair(t, p) {
   const price = num(p.priceUsd, NaN);
-  if (!(price > 0)) { t.miss++; if (!t._pxWarn) { t._pxWarn = 1; Log.add('WARN', CFG.mode === 'sim' ? 'SIM' : 'DEX', 'SCHEMA', `${p?.baseToken?.symbol || t.key}: няма priceUsd`, t.address); } return; }
+  if (!(price > 0)) { t.miss++; if (!t._pxWarn) { t._pxWarn = 1; Log.add('WARN', CFG.mode === 'sim' ? 'SIM' : 'DEX', 'SCHEMA', `${p?.baseToken?.symbol || t.key}: missing priceUsd`, t.address); } return; }
   const now = Clock.now();
   t.symbol = p.baseToken?.symbol || t.symbol; t.name = p.baseToken?.name || t.name;
   t.pairAddress = p.pairAddress; t.dexId = p.dexId; t.url = p.url; t.icon = p.info?.imageUrl || t.icon;
@@ -1007,7 +1007,7 @@ function parseFomoSwaps(list, trader) {
     const t = side === 'buy' ? Disc.see(chain, addr, 'fomo') : S.tokens.get(keyOf(chain, addr));
     if (t) addFomoEv(t, { ts, trader, usd: num(s.amountUsd ?? s.usdValue ?? s.valueUsd ?? s.usd ?? s.value_usd ?? s.volumeUsd, 0), side });
   }
-  if (bad && bad === list.length) Log.add('WARN', 'FOMO', 'SCHEMA', 'swaps: не разпознах token/side/time полетата — провери формата', 'keys: ' + Object.keys(list[0] || {}).slice(0, 16).join(','));
+  if (bad && bad === list.length) Log.add('WARN', 'FOMO', 'SCHEMA', 'swaps: unrecognized token/side/time fields — check the format', 'keys: ' + Object.keys(list[0] || {}).slice(0, 16).join(','));
 }
 
 /* =====================================================================
@@ -1211,8 +1211,8 @@ function stageOf(t, f, s) {
   return 0;
 }
 function outsideUniverse(t, f) {
-  if (f.ageMin != null && f.ageMin > CFG.filters.maxAgeH * 60) return `age ${F.age(f.ageMin)} > ${CFG.filters.maxAgeH}h — извън universe`;
-  if (CFG.gates.maxMc > 0 && t.m.mc > CFG.gates.maxMc) return `MC ${F.usd(t.m.mc)} > ${F.usd(CFG.gates.maxMc)} — не е ранен pump`;
+  if (f.ageMin != null && f.ageMin > CFG.filters.maxAgeH * 60) return `age ${F.age(f.ageMin)} > ${CFG.filters.maxAgeH}h — outside the universe`;
+  if (CFG.gates.maxMc > 0 && t.m.mc > CFG.gates.maxMc) return `MC ${F.usd(t.m.mc)} > ${F.usd(CFG.gates.maxMc)} — not an early pump`;
   return null;
 }
 function finalScores(t, f, s, now) {
@@ -1311,7 +1311,7 @@ function decide(t) {
       else {
         if(s.radar<g.paper) why.push(`radar ${Math.round(s.radar)} < paper ${g.paper}`);
         if(s.copy<g.minCopy) why.push(`copyability ${Math.round(s.copy)} < ${g.minCopy}`);
-        if(s.pumpSignal<g.minPump) why.push(`pump signal ${Math.round(s.pumpSignal)} < ${g.minPump} — няма pump`);
+        if(s.pumpSignal<g.minPump) why.push(`pump signal ${Math.round(s.pumpSignal)} < ${g.minPump} — no pump`);
         if(s.ess<g.minEss) why.push(`ESS ${Math.round(s.ess)} < ${g.minEss}`);
         if(t.stage===3 && !g.allowStage3) why.push('BREAKOUT — paper off (config)');
         if(t.stage===0) why.push('no early activity');
@@ -1814,7 +1814,7 @@ const UI = {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${l}<span class="cnt" id="cnt-${k}"></span></button>`).join('');
     $('#modeBadge').className = 'mode ' + CFG.mode;
     $('#modeBadge').textContent = CFG.mode === 'sim' ? 'SIM · SYNTHETIC' : 'LIVE';
-    $('#modeBadge').title = CFG.mode === 'sim' ? 'Синтетичен пазар за тест на логиката. Нищо не се записва. Смени от CONFIG или махни ?mode=sim' : 'Реални данни от API. Всичко се пази локално в браузъра.';
+    $('#modeBadge').title = CFG.mode === 'sim' ? 'Synthetic market for logic testing. Nothing is saved. Change CONFIG or remove ?mode=sim' : 'Live API mode. Data availability is not guaranteed. Data is stored locally in the browser.';
     this.bind();
     Radar.init();
     setInterval(() => this.tick1s(), 1000);
@@ -1854,7 +1854,7 @@ const UI = {
     else el.textContent = `cycle #${S.cycles} · ${Math.round(S.lastScanMs)}ms · next ${S.nextAt ? Math.max(0, Math.ceil((S.nextAt - now) / 1000)) + 's' : '—'}`;
   },
   renderHeader() {
-    const bn = $('#storeBanner'); if (bn) { const bad = CFG.mode !== 'sim' && Store.ready && !Store.ok; bn.hidden = !bad; if (bad) bn.innerHTML = `<b>DATA IS NOT BEING SAVED</b> (${esc(Store.lastErr)}). Натисни <button class="btn sm" data-act="backup">EXPORT BACKUP</button> before closing this page. See the ERRORS tab for details.`; }
+    const bn = $('#storeBanner'); if (bn) { const bad = CFG.mode !== 'sim' && Store.ready && !Store.ok; bn.hidden = !bad; if (bad) bn.innerHTML = `<b>DATA IS NOT BEING SAVED</b> (${esc(Store.lastErr)}). Click <button class="btn sm" data-act="backup">EXPORT BACKUP</button> before closing this page. See the ERRORS tab for details.`; }
     this.renderLights(); this.tick1s(); $('#pauseBtn').textContent = S.paused ? 'RESUME' : 'PAUSE'; $('#pauseBtn').classList.toggle('go', S.paused); },
   renderLights() {
     const srcs = CFG.mode === 'sim' ? [['SIM', 'SIM']] : [['DEX', 'DEX'], ['GT', 'GT'], ['CG', 'CG'], ['BE', 'BIRDEYE'], ['FOMO', 'FOMO'], ['X', 'X NEWS'], ['SAVE', 'SAVE']];
@@ -1863,7 +1863,7 @@ const UI = {
       if (k === 'SIM') return `<span title="Synthetic data"><i class="light warn"></i>SIM FEED</span>`;
       if (k === 'SAVE') { const h = !Store.ready ? 'off' : !Store.ok ? 'err' : Store.lastOk ? 'ok' : 'warn'; return `<span title="${esc(!Store.ready ? 'Storage is not active' : Store.ok ? 'Data is saved in ' + (Store.kind === 'idb' ? 'IndexedDB' : 'localStorage') + (Store.lastOk ? ' · ' + F.time(Store.lastOk) : '') : 'STORAGE FAILURE: ' + Store.lastErr)}"><i class="light ${h}"></i>SAVE</span>`; }
       const st = S.api[k], h = off[k] ? 'off' : API.health(k), lat = API.avgLat(k);
-      const tip = off[k] ? `${l}: изключен или няма API ключ (CONFIG)` : st ? `${l}: ${st.calls} calls · ${st.ok} ok · ${st.err} err · ${lat ? Math.round(lat) + 'ms' : '—'}${st.lastErr ? ' · last: ' + st.lastErr : ''}${Date.now() < st.backoffUntil ? ' · backoff ' + Math.ceil((st.backoffUntil - Date.now()) / 1000) + 's' : ''}` : `${l}: още няма заявки`;
+      const tip = off[k] ? `${l}: disabled or missing API key (CONFIG)` : st ? `${l}: ${st.calls} calls · ${st.ok} ok · ${st.err} err · ${lat ? Math.round(lat) + 'ms' : '—'}${st.lastErr ? ' · last: ' + st.lastErr : ''}${Date.now() < st.backoffUntil ? ' · backoff ' + Math.ceil((st.backoffUntil - Date.now()) / 1000) + 's' : ''}` : `${l}: no requests yet`;
       return `<span title="${esc(tip)}"><i class="light ${h}"></i>${l}</span>`;
     }).join('');
   },
@@ -1919,22 +1919,22 @@ const UI = {
   },
   renderTable() {
     const L = this.filtered(), col = S.sort.col, arrow = S.sort.dir > 0 ? '▲' : '▼';
-    const H = [['sym', 'TOKEN', 'l', 'Символ · верига · възраст на пула'], ['price', 'PRICE', '', ''], ['m5', '5M', '', 'Промяна 5 мин'], ['h1', '1H', '', 'Промяна 1 час'], ['vol', 'VOL 1H', '', 'Обем 1 час'], ['liq', 'LIQ', '', 'Ликвидност на пула'], ['bsr', 'B/S 5M', '', 'Buy/Sell ratio (брой сделки) 5 мин'], ['ess', 'ESS', '', 'Early Signal Score 0–100'], ['stage', 'STAGE', 'l', 'Етап на pump-а 0–5'], ['radar', 'RADAR', '', 'Radar Score = 30% ESS + 20% Pump Quality + 20% Copyability + 15% (100−Risk) + 15% Stage fit'], ['copy', 'COPY', '', 'Copyability — може ли реално да се изпълни'], ['risk', 'RISK', '', 'Token Risk (по-ниско = по-добре)'], ['entry', 'ENTRY', 'l', 'Състояние спрямо заключения план'], ['dec', 'DECISION', 'l', '']];
+    const H = [['sym', 'TOKEN', 'l', 'Symbol · chain · pool age'], ['price', 'PRICE', '', ''], ['m5', '5M', '', '5-minute change'], ['h1', '1H', '', '1-hour change'], ['vol', 'VOL 1H', '', '1-hour volume'], ['liq', 'LIQ', '', 'Pool liquidity'], ['bsr', 'B/S 5M', '', 'Buy/Sell ratio (trade count) over 5 minutes'], ['ess', 'ESS', '', 'Early Signal Score 0–100'], ['stage', 'STAGE', 'l', 'Pump stage 0–5'], ['radar', 'RADAR', '', 'Radar Score = 30% ESS + 20% Pump Quality + 20% Copyability + 15% (100−Risk) + 15% Stage fit'], ['copy', 'COPY', '', 'Copyability — estimated execution feasibility'], ['risk', 'RISK', '', 'Token Risk (lower is better)'], ['entry', 'ENTRY', 'l', 'Status relative to the locked plan'], ['dec', 'DECISION', 'l', '']];
     const head = '<thead><tr>' + H.map(([k, l, c, tip]) => `<th data-sort="${k}" class="${c} ${col === k ? 'on' : ''}" title="${esc(tip)}">${l}${col === k ? ' ' + arrow : ''}</th>`).join('') + '</tr></thead>';
     const rows = L.slice(0, 160).map(t => {
       const m = t.m, f = t.f, s = t.s, [el, ec] = ENTRY_LBL[t.entryState] || ['—', 'dim'];
-      return `<tr data-key="${esc(t.key)}"${t.key === S.sel ? ' class="sel"' : ''}><td class="l tok"><b>${tokSym(t)}</b><small>${CH[t.chain] || esc(t.chain)} · ${F.age(f.ageMin)}</small></td><td>${F.px(m.price)}</td>${pc(m.chg.m5)}${pc(m.chg.h1)}<td>${F.usd(m.vol.h1)}</td><td class="${m.liq < CFG.gates.minLiq ? 'dn' : ''}">${F.usd(m.liq)}</td><td class="${f.bsr5 >= 1.3 ? 'up' : f.bsr5 < 0.8 ? 'dn' : ''}">${F.x(f.bsr5, 1)}</td><td class="es ${sc(s.ess)}">${r0(s.ess)}</td><td class="l"><span class="stg s${t.stage}">${STAGE_SHORT[t.stage]}</span></td><td><b class="pill ${sc(s.radar)}">${r0(s.radar)}</b></td><td class="${sc(s.qsSignal)}">${r0(s.qsSignal)}</td><td class="${scInv(s.qsRisk)}">${r0(s.qsRisk)}</td><td class="l"><span class="dec ${t.modelAgreement==='STRONG'?'ALLOW':t.modelAgreement==='CONFLICT'?'REJECT':'WATCH'}">${esc(t.modelAgreement||'—')}</span></td><td class="${sc(s.copy)}">${r0(s.copy)}</td><td class="${scInv(s.risk)}">${r0(s.risk)}</td><td class="l ${ec}">${el}</td><td class="l"><span class="dec ${decClass(t.decision)}">${esc(t.decision || '—')}</span>${t.investigate ? ' <span class="dec INV" title="Radar ≥ investigate праг → за FOMO Test Agent">INV</span>' : ''}</td></tr>`;
+      return `<tr data-key="${esc(t.key)}"${t.key === S.sel ? ' class="sel"' : ''}><td class="l tok"><b>${tokSym(t)}</b><small>${CH[t.chain] || esc(t.chain)} · ${F.age(f.ageMin)}</small></td><td>${F.px(m.price)}</td>${pc(m.chg.m5)}${pc(m.chg.h1)}<td>${F.usd(m.vol.h1)}</td><td class="${m.liq < CFG.gates.minLiq ? 'dn' : ''}">${F.usd(m.liq)}</td><td class="${f.bsr5 >= 1.3 ? 'up' : f.bsr5 < 0.8 ? 'dn' : ''}">${F.x(f.bsr5, 1)}</td><td class="es ${sc(s.ess)}">${r0(s.ess)}</td><td class="l"><span class="stg s${t.stage}">${STAGE_SHORT[t.stage]}</span></td><td><b class="pill ${sc(s.radar)}">${r0(s.radar)}</b></td><td class="${sc(s.qsSignal)}">${r0(s.qsSignal)}</td><td class="${scInv(s.qsRisk)}">${r0(s.qsRisk)}</td><td class="l"><span class="dec ${t.modelAgreement==='STRONG'?'ALLOW':t.modelAgreement==='CONFLICT'?'REJECT':'WATCH'}">${esc(t.modelAgreement||'—')}</span></td><td class="${sc(s.copy)}">${r0(s.copy)}</td><td class="${scInv(s.risk)}">${r0(s.risk)}</td><td class="l ${ec}">${el}</td><td class="l"><span class="dec ${decClass(t.decision)}">${esc(t.decision || '—')}</span>${t.investigate ? ' <span class="dec INV" title="Radar ≥ investigation threshold → FOMO Test Agent">INV</span>' : ''}</td></tr>`;
     }).join('');
-    const empty = !L.length ? `<tbody><tr><td colspan="14" class="l" style="white-space:normal;padding:18px 10px;color:var(--mut)">${liveTokens().length ? 'Няма токени за този филтър.' : CFG.mode === 'live' ? 'Чакам данни от API… първият цикъл отнема 5–20 сек. Ако светлините горе са червени — виж таба ERRORS (мрежа/CORS). За тест на логиката отвори с <b>?mode=sim</b>.' : 'SIM загрява…'}</td></tr></tbody>` : '';
+    const empty = !L.length ? `<tbody><tr><td colspan="14" class="l" style="white-space:normal;padding:18px 10px;color:var(--mut)">${liveTokens().length ? 'No tokens match this filter.' : CFG.mode === 'live' ? 'Waiting for API data… the first cycle takes 5–20 seconds. If the indicators above are red, check ERRORS (network/CORS). For logic testing, open with <b>?mode=sim</b>.' : 'SIM warming up…'}</td></tr></tbody>` : '';
     $('#sig').innerHTML = head + (empty || '<tbody>' + rows + '</tbody>');
     $('#sigInfo').textContent = `${L.length} shown · sort ${col}`;
   },
   renderFunnel(all) {
     const n = [0, 0, 0, 0, 0, 0], a = [0, 0, 0, 0, 0, 0]; for (const t of all) { n[t.stage]++; if (t.decision === 'ALLOW PAPER') a[t.stage]++; }
     const mx = Math.max(1, ...n);
-    const rows = STAGES.map((s, i) => `<span class="s${i}">${i} ${s}</span><div class="b" title="${n[i]} токена · ${a[i]} ALLOW PAPER"><i style="width:${n[i] / mx * 100}%;background:${STAGE_COLOR[i]};opacity:.35"></i><em style="width:${a[i] / mx * 100}%"></em></div><span style="text-align:right">${n[i]}</span>`).join('');
+    const rows = STAGES.map((s, i) => `<span class="s${i}">${i} ${s}</span><div class="b" title="${n[i]} tokens · ${a[i]} ALLOW PAPER"><i style="width:${n[i] / mx * 100}%;background:${STAGE_COLOR[i]};opacity:.35"></i><em style="width:${a[i] / mx * 100}%"></em></div><span style="text-align:right">${n[i]}</span>`).join('');
     const planned = all.filter(t => t.plan).length, allow = all.filter(t => t.decision === 'ALLOW PAPER').length;
-    $('#funnel').innerHTML = rows + `<span class="mini" style="grid-column:1/-1;margin-top:6px">PIPELINE: seen ${S.tokens.size} → data ${all.length} → plan ${planned} → allow ${allow} → open ${S.paper.open.length}. Радарът предпочита етапи 1–2; 4–5 = NO CHASE.</span>`;
+    $('#funnel').innerHTML = rows + `<span class="mini" style="grid-column:1/-1;margin-top:6px">PIPELINE: seen ${S.tokens.size} → data ${all.length} → plan ${planned} → allow ${allow} → open ${S.paper.open.length}. Radar favors stages 1–2; 4–5 = NO CHASE.</span>`;
   },
   renderHist(all) {
     const b = new Array(20).fill(0); for (const t of all) b[Math.min(19, Math.floor(t.s.radar / 5))]++;
@@ -1981,8 +1981,8 @@ const UI = {
   /* ---------- SNAPSHOT ---------- */
   renderSnap() {
     const box = $('#snap'), info = $('#snapInfo'), t = S.sel && S.tokens.get(S.sel);
-    if (!t) { box.innerHTML = '<div class="empty">Избери токен от таблицата, радара или event tape.</div>'; info.textContent = ''; return; }
-    if (!t.m || !t.s || !t.f) { box.innerHTML = `<div class="empty">${tokSym(t)} — чакам пазарни данни…</div>`; info.textContent = t.chain; return; }
+    if (!t) { box.innerHTML = '<div class="empty">Select a token from the table, radar or event tape.</div>'; info.textContent = ''; return; }
+    if (!t.m || !t.s || !t.f) { box.innerHTML = `<div class="empty">${tokSym(t)} — waiting for market data…</div>`; info.textContent = t.chain; return; }
     const now = Clock.now(), m = t.m, f = t.f, s = t.s, G = CFG.gates, PP = CFG.paper;
     let P = t.plan, preview = false; if (!P && t.stage <= 3) { try { P = makePlan(t, now); preview = true; } catch (e) { P = null; } }
     const pos = S.paper.open.find(p => p.key === t.key);
