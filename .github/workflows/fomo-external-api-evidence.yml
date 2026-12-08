@@ -19,11 +19,17 @@ jobs:
         run: node --test tests/fomo-api-readonly-evidence.test.mjs
       - name: One-shot public market context probe
         run: node scripts/fomo-api-readonly-evidence.mjs > fomo-api-evidence.json
+      - name: Verify provider discovery syntax
+        run: node --check scripts/fomo-provider-discovery.mjs
+      - name: Keyless provider health, auth gate, and SocialScan reachability
+        run: node scripts/fomo-provider-discovery.mjs > fomo-provider-discovery.json
       - name: Upload evidence without credentials
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fomo-external-context-readonly
-          path: fomo-api-evidence.json
+          path: |
+            fomo-api-evidence.json
+            fomo-provider-discovery.json
           if-no-files-found: warn
           retention-days: 7
