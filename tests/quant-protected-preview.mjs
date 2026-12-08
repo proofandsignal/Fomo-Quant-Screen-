@@ -217,3 +217,12 @@ test('FOMO original Planner and new addon are exact real assets gated by Basic A
   }
  }
 });
+
+test('original FOMO public research adapter requires Basic Auth and retains restrictive CSP',async()=>{
+ const denied=await request('/fomo-public-signal-review.js');
+ assert.equal(denied.status,401);
+ const ok=await request('/fomo-public-signal-review.js',{headers:{Authorization:authorization}});
+ assert.equal(ok.status,200);
+ assert.match(ok.headers.get('content-security-policy')||'',/connect-src 'none'/);
+ assert.match(await ok.text(),/UNTRUSTED_IMPORTED_PUBLIC_CONTEXT/);
+});

@@ -274,6 +274,15 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
 .fomo-output{margin:10px 0}.fomo-output b{overflow-wrap:anywhere}
 .fomo-warning{background:#25181b;color:#ffb8c5;border:1px solid #733845;padding:7px}
 @media(max-width:480px){.fomo-fields{grid-template-columns:1fr}}
+/* External public evidence ledger; preserve original Radar/Planner design. */
+.fomo-public-signal-panel{border-top:1px solid var(--line2);padding:10px}
+.fomo-public-signal-panel .ph{margin:-10px -10px 10px}
+.fomo-public-reports{margin-top:8px;display:grid;gap:8px}
+.fomo-public-row{padding:9px;border:1px solid #28516b;background:#0a1c2a;overflow-wrap:anywhere}
+.fomo-public-row strong{color:#43d9ff}
+.fomo-public-row small{display:block;color:#b1c6d6;margin-top:3px}
+.fomo-public-risk{margin-top:9px;color:#ffbe8e}
+@media(max-width:480px){#fomoPublicReportInput{max-width:100%}}
 </style>
 </head>
 <body>
@@ -415,6 +424,20 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
             <p class="mini fomo-warning" id="fomoTradeStatus" aria-live="polite">HYPOTHETICAL ONLY · NO PAPER / NO ORDERS</p>
             <button type="button" class="btn vi" id="fomoTradeExport" disabled>EXPORT HYPOTHETICAL JSON</button>
             <span class="mini">Listing UNKNOWN · Liquidation UNKNOWN · Verified profit NULL</span>
+          </section>
+          <!-- External PUBLIC context only. Not a FOMO instrument or trading gate. -->
+          <section id="fomoPublicSignalPanel" class="pb fomo-public-signal-panel" aria-label="FOMO public market activity review">
+            <div class="ph"><i>◆</i> PUBLIC SIGNAL EVIDENCE <span class="r">RESEARCH ONLY · NOT FOMO TRADE ELIGIBILITY</span></div>
+            <p class="mini fomo-note">Read-only evaluation reports from CoinGecko / DEX Screener. FOMO market availability, CoinGecko/DEX licensing, X, FOMOAPI and actual trades are NOT VERIFIED here. No PAPER unlock.</p>
+            <div class="toolbar">
+              <label class="mini" for="fomoPublicReportInput">IMPORT EVALUATOR JSON (LOCAL ONLY)</label>
+              <input id="fomoPublicReportInput" type="file" accept=".json,application/json" multiple>
+              <button type="button" class="btn vi" id="fomoPublicMatchSelected">MATCH SELECTED RADAR CONTRACT</button>
+              <button type="button" class="btn" id="fomoPublicClear">CLEAR IMPORTS</button>
+            </div>
+            <div class="mini" id="fomoPublicStatus" role="status" aria-live="polite">NO REPORTS IMPORTED · FOMO DATA NOT CONNECTED</div>
+            <div id="fomoPublicReports" class="fomo-public-reports" aria-label="Imported public market observations"></div>
+            <p class="mini fomo-public-risk">WATCH / RISK_WATCH are public research observations, never a FOMO Spot, LONG or SHORT entry signal. Reports older than 5 minutes or mismatched identities are rejected or marked VERIFY. All outputs remain non-trading.</p>
           </section>
           <div class="quant-bundle-note" style="margin:9px 12px 12px">
             <div class="mini" style="margin-bottom:8px">Separate research-only SPOT reference calculator. Does not qualify PAPER trades or change the locked Position Planner / Security Gate. Current supported venues depend on live source and browser CORS status.</div>
@@ -2470,6 +2493,7 @@ boot();
 </script>
 <script src="premium-demo-engine.js" defer></script>
 <script src="fomo-trade-ui.js" defer></script>
+<script src="fomo-public-signal-review.js" defer></script>
 <script src="derivatives-shadow.js" defer></script>
 </body>
 </html>
