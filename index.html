@@ -2215,44 +2215,44 @@ Object.assign(UI, {
    ===================================================================== */
 const RS_STATUS = ['WATCH', 'INVESTIGATING', 'CONFIRMED', 'REJECTED', 'ARCHIVED'];
 const CFG_SCHEMA = [
-  ['ОБЩИ', [
-    ['mode', 'Режим', 'sel', ['live', 'sim'], 'LIVE = реални API · SIM = синтетичен пазар само за тест на логиката (не се записва)'],
-    ['chains', 'Вериги', 'chains', null, 'Discovery само по избраните вериги'],
-    ['refreshSec', 'Цикъл LIVE (сек)', 'num', [8, 600], 'Под 15 сек рискуваш 429 от GeckoTerminal'],
-    ['sim.tickMs', 'SIM стъпка (ms)', 'num', [100, 10000], '1 стъпка = 30 сек пазарно време']
+  ['GENERAL', [
+    ['mode', 'Mode', 'sel', ['live', 'sim'], 'LIVE = real APIs · SIM = synthetic market for logic testing only (not saved)'],
+    ['chains', 'Chains', 'chains', null, 'Discovery on selected chains only'],
+    ['refreshSec', 'LIVE cycle (sec)', 'num', [8, 600], 'Below 15 seconds, GeckoTerminal may return HTTP 429'],
+    ['sim.tickMs', 'SIM step (ms)', 'num', [100, 10000], '1 step = 30 seconds of market time']
   ]],
-  ['ИЗТОЧНИЦИ', [
+  ['SOURCES', [
     ['src.dexProfiles', 'DEX: latest token profiles', 'bool'], ['src.dexBoosts', 'DEX: latest boosts', 'bool'], ['src.dexTop', 'DEX: top boosts', 'bool'], ['src.dexCto', 'DEX: community takeovers', 'bool'],
     ['src.gtNew', 'GeckoTerminal: new pools', 'bool'], ['src.gtTrending', 'GeckoTerminal: trending pools', 'bool'], ['src.gtEnrich', 'GeckoTerminal: unique buyers/sellers (top 30)', 'bool'],
-    ['src.cgTrending', 'CoinGecko: trending', 'bool', null, 'Само съвпадение по символ — слаб сигнал'],
-    ['src.birdeye', 'Birdeye (ключ)', 'bool', null, 'new listings, trending, token security'], ['@birdeye', 'Birdeye API key', 'pass', null, 'Пази се само в този браузър, не влиза в експортите'],
-    ['be.base', 'Birdeye base URL', 'text', null, 'Или адреса на твоя proxy (…/birdeye)'],
-    ['src.fomo', 'FOMO API (ключ)', 'bool', null, 'Неофициален FOMO API — може да изисква proxy заради CORS'], ['@fomo', 'FOMO API key', 'pass', null, 'Не го качвай в публично репо'],
-    ['src.xNews', 'X News API', 'bool', null, 'Breaking news evidence; не е директен trading signal'], ['@xBearer', 'X Bearer token (SESSION ONLY)', 'pass', null, 'Не се записва в localStorage и не влиза в export'], ['x.base','X API base URL','text',null,'https://api.x.com или твой proxy'], ['x.maxResults','X news max results','num',[1,100]], ['x.maxAgeHours','X news max age (h)','num',[1,720]],
-    ['src.gemini', 'Gemini Analyst', 'bool', null, 'Optional analysis layer'], ['@gemini', 'Gemini API key (SESSION ONLY)', 'pass', null, 'Не се записва; за public deployment използвай backend proxy'], ['gemini.model','Gemini model','text'],
-    ['fomo.base', 'FOMO API base URL', 'text', null, 'Или адреса на твоя proxy (Cloudflare Worker)'], ['fomo.window', 'Leaderboard прозорец', 'sel', ['24h', '7d', '30d', 'all']],
-    ['fomo.topTraders', 'Top трейдъри от leaderboard', 'num', [0, 50]], ['fomo.perCycle', 'Трейдъри на цикъл', 'num', [1, 10], 'Колко swap истории се дърпат на цикъл (rate limit)'],
-    ['fomo.handles', 'Следени handles', 'text', null, 'Разделени със запетая, напр. @trader1, trader2']
+    ['src.cgTrending', 'CoinGecko: trending', 'bool', null, 'Symbol match only — weak signal'],
+    ['src.birdeye', 'Birdeye (key)', 'bool', null, 'new listings, trending, token security'], ['@birdeye', 'Birdeye API key', 'pass', null, 'Stored only in this browser; excluded from exports'],
+    ['be.base', 'Birdeye base URL', 'text', null, 'Or your proxy URL (…/birdeye)'],
+    ['src.fomo', 'FOMO API (key)', 'bool', null, 'Unofficial FOMO API — may require a proxy due to CORS'], ['@fomo', 'FOMO API key', 'pass', null, 'Do not upload to a public repository'],
+    ['src.xNews', 'X News API', 'bool', null, 'Breaking news evidence; not a direct trading signal'], ['@xBearer', 'X Bearer token (SESSION ONLY)', 'pass', null, 'Not stored in localStorage or included in exports'], ['x.base','X API base URL','text',null,'https://api.x.com or your proxy'], ['x.maxResults','X news max results','num',[1,100]], ['x.maxAgeHours','X news max age (h)','num',[1,720]],
+    ['src.gemini', 'Gemini Analyst', 'bool', null, 'Optional analysis layer'], ['@gemini', 'Gemini API key (SESSION ONLY)', 'pass', null, 'Not stored; use a backend proxy for public deployment'], ['gemini.model','Gemini model','text'],
+    ['fomo.base', 'FOMO API base URL', 'text', null, 'Or your proxy URL (Cloudflare Worker)'], ['fomo.window', 'Leaderboard window', 'sel', ['24h', '7d', '30d', 'all']],
+    ['fomo.topTraders', 'Top leaderboard traders', 'num', [0, 50]], ['fomo.perCycle', 'Traders per cycle', 'num', [1, 10], 'Swap histories fetched per cycle (rate limit)'],
+    ['fomo.handles', 'Tracked handles', 'text', null, 'Comma-separated, e.g. @trader1, trader2']
   ]],
-  ['DISCOVERY', [['filters.minLiqDiscovery', 'Мин. ликвидност за discovery ($)', 'num', [0, 1e8]], ['filters.maxAgeH', 'Макс. възраст на пула (ч)', 'num', [1, 10000], 'По-стари → REJECT и не влизат в ESDB'], ['filters.universeCap', 'Макс. токени в universe', 'num', [20, 600]]]],
-  ['GATES / РЕШЕНИЯ', [
-    ['gates.minLiq', 'Мин. ликвидност за изпълнение ($)', 'num', [0, 1e8]], ['gates.minAgeMin', 'Мин. възраст (мин)', 'num', [0, 1440]], ['gates.maxMc', 'Макс. market cap ($)', 'num', [0, 1e12], 'Над това е голям/стар токен, не ранен pump → REJECT. 0 = без лимит'], ['gates.maxTokenRisk', 'Макс. Token Risk', 'num', [0, 100]], ['gates.maxSlipRisk', 'Макс. Slippage Risk', 'num', [0, 100]],
-    ['gates.qualify', 'Radar праг за план (QUALIFY)', 'num', [0, 100]], ['gates.paper', 'Radar праг за ALLOW PAPER', 'num', [0, 100]], ['gates.investigate', 'Radar праг за INVESTIGATE', 'num', [0, 100]], ['gates.minCopy', 'Мин. Copyability', 'num', [0, 100]], ['gates.minPump', 'Мин. Pump Signal за ALLOW', 'num', [0, 100], 'Без реален pump няма ALLOW, колкото и изпълним да е токенът'], ['gates.minEss', 'Мин. Early Signal Score за план / ALLOW', 'num', [0, 100]],
-    ['gates.allowStage3', 'Позволи paper в BREAKOUT', 'bool', null, 'По подразбиране само EARLY / DEVELOPING']
+  ['DISCOVERY', [['filters.minLiqDiscovery', 'Min. discovery liquidity ($)', 'num', [0, 1e8]], ['filters.maxAgeH', 'Max. pool age (h)', 'num', [1, 10000], 'Older pools → REJECT and excluded from ESDB'], ['filters.universeCap', 'Max. tokens in universe', 'num', [20, 600]]]],
+  ['GATES / DECISIONS', [
+    ['gates.minLiq', 'Min. execution liquidity ($)', 'num', [0, 1e8]], ['gates.minAgeMin', 'Min. age (min)', 'num', [0, 1440]], ['gates.maxMc', 'Max. market cap ($)', 'num', [0, 1e12], 'Above this limit: large/old token, not an early pump → REJECT. 0 = no limit'], ['gates.maxTokenRisk', 'Max. Token Risk', 'num', [0, 100]], ['gates.maxSlipRisk', 'Max. Slippage Risk', 'num', [0, 100]],
+    ['gates.qualify', 'Radar threshold for plan (QUALIFY)', 'num', [0, 100]], ['gates.paper', 'Radar threshold for ALLOW PAPER', 'num', [0, 100]], ['gates.investigate', 'Radar threshold for INVESTIGATE', 'num', [0, 100]], ['gates.minCopy', 'Min. Copyability', 'num', [0, 100]], ['gates.minPump', 'Min. Pump Signal for ALLOW', 'num', [0, 100], 'No ALLOW without a real pump, regardless of token executability'], ['gates.minEss', 'Min. Early Signal Score for plan / ALLOW', 'num', [0, 100]],
+    ['gates.allowStage3', 'Allow paper in BREAKOUT', 'bool', null, 'Default: EARLY / DEVELOPING only']
   ]],
   ['ENTRY / TP / SL', [
-    ['plan.zoneTop', 'Зона горе (× vol unit)', 'num', [0, 5]], ['plan.zoneBottom', 'Зона долу (× vol unit)', 'num', [0, 10]], ['plan.chase', 'Chase лимит (× vol unit над p0)', 'num', [0, 10]],
-    ['plan.slMult', 'SL (× vol unit)', 'num', [0.2, 10]], ['plan.slMin', 'SL мин %', 'num', [0.5, 90]], ['plan.slMax', 'SL макс %', 'num', [1, 95]],
-    ['plan.tpR', 'TP1/TP2/TP3 в R', 'list', 3, 'напр. 1.5, 3, 5'], ['plan.ttlMin', 'Валидност на плана (мин)', 'num', [1, 1440]], ['plan.volMin', 'Vol unit мин %', 'num', [0.1, 50]], ['plan.volMax', 'Vol unit макс %', 'num', [0.5, 100]], ['plan.cooldownMin', 'Cooldown след изтекъл план (мин)', 'num', [0, 240]]
+    ['plan.zoneTop', 'Upper zone (× vol unit)', 'num', [0, 5]], ['plan.zoneBottom', 'Lower zone (× vol unit)', 'num', [0, 10]], ['plan.chase', 'Chase limit (× vol unit above p0)', 'num', [0, 10]],
+    ['plan.slMult', 'SL (× vol unit)', 'num', [0.2, 10]], ['plan.slMin', 'SL min %', 'num', [0.5, 90]], ['plan.slMax', 'SL max %', 'num', [1, 95]],
+    ['plan.tpR', 'TP1/TP2/TP3 in R', 'list', 3, 'e.g. 1.5, 3, 5'], ['plan.ttlMin', 'Plan validity (min)', 'num', [1, 1440]], ['plan.volMin', 'Vol unit min %', 'num', [0.1, 50]], ['plan.volMax', 'Vol unit max %', 'num', [0.5, 100]], ['plan.cooldownMin', 'Cooldown after expired plan (min)', 'num', [0, 240]]
   ]],
   ['PAPER ENGINE', [
-    ['paper.auto', 'AUTO paper при ALLOW + IN ZONE', 'bool'], ['paper.size', 'Размер ($)', 'num', [1, 100000]], ['paper.refSize', 'Референтен размер за slippage risk ($)', 'num', [1, 1e7]], ['paper.feePct', 'Fee % на страна', 'num', [0, 5]],
-    ['paper.maxOpen', 'Макс. отворени', 'num', [1, 50]], ['paper.tpFrac', 'Частични изходи TP1/TP2/TP3', 'list', 3, 'дялове, сбор 1.0 — напр. 0.4, 0.3, 0.3'],
-    ['paper.timeStopMin', 'Time stop (мин)', 'num', [1, 1440]], ['paper.timeStopR', 'Time stop праг (R)', 'num', [-5, 5]], ['paper.liqStopPct', 'Liquidity stop (−%)', 'num', [1, 90]], ['paper.maxHoldMin', 'Max hold (мин)', 'num', [5, 10080]], ['paper.target', 'FOMO PAPER цел (сделки)', 'num', [5, 1000]]
+    ['paper.auto', 'AUTO paper on ALLOW + IN ZONE', 'bool'], ['paper.size', 'Size ($)', 'num', [1, 100000]], ['paper.refSize', 'Reference size for slippage risk ($)', 'num', [1, 1e7]], ['paper.feePct', 'Fee % per side', 'num', [0, 5]],
+    ['paper.maxOpen', 'Max. open positions', 'num', [1, 50]], ['paper.tpFrac', 'Partial exits TP1/TP2/TP3', 'list', 3, 'fractions totaling 1.0 — e.g. 0.4, 0.3, 0.3'],
+    ['paper.timeStopMin', 'Time stop (min)', 'num', [1, 1440]], ['paper.timeStopR', 'Time stop threshold (R)', 'num', [-5, 5]], ['paper.liqStopPct', 'Liquidity stop (−%)', 'num', [1, 90]], ['paper.maxHoldMin', 'Max hold (min)', 'num', [5, 10080]], ['paper.target', 'FOMO PAPER target (trades)', 'num', [5, 1000]]
   ]],
   ['EARLY EDGE · ESDB', [
-    ['edge.goodRunup', 'GOOD: Δ1h при откриване под %', 'num', [0, 1000]], ['edge.lostRunup', 'LOST: Δ1h при откриване над %', 'num', [0, 5000]], ['edge.goodMove', 'GOOD: движение до fill под %', 'num', [0, 1000]], ['edge.lostMove', 'LOST: движение до fill над %', 'num', [0, 5000]],
-    ['esdb.hitPct', 'ESDB HIT: макс. ≥ +% за 60 мин', 'num', [1, 1000]], ['esdb.sustainPct', 'ESDB SUSTAIN: ≥ +% на 60-ата мин', 'num', [1, 1000]], ['esdb.cap', 'ESDB макс. записи', 'num', [100, 20000]]
+    ['edge.goodRunup', 'GOOD: Δ1h at discovery below %', 'num', [0, 1000]], ['edge.lostRunup', 'LOST: Δ1h at discovery above %', 'num', [0, 5000]], ['edge.goodMove', 'GOOD: move to fill below %', 'num', [0, 1000]], ['edge.lostMove', 'LOST: move to fill above %', 'num', [0, 5000]],
+    ['esdb.hitPct', 'ESDB HIT: max. ≥ +% in 60 min', 'num', [1, 1000]], ['esdb.sustainPct', 'ESDB SUSTAIN: ≥ +% at minute 60', 'num', [1, 1000]], ['esdb.cap', 'ESDB max. records', 'num', [100, 20000]]
   ]]
 ];
 const cfgId = p => 'cfg_' + p.replace(/[.@]/g, '_');
