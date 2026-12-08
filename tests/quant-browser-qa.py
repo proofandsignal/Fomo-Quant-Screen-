@@ -472,7 +472,10 @@ def fomo_original_trade_browser(browser):
     expect(page.locator("#fomoPublicReports")).to_contain_text("PEPE · WATCH")
     expect(page.locator("#fomoPublicReports")).to_contain_text("FOMO UNVERIFIED")
     page.locator("#fomoPublicMatchSelected").click()
-    expect(page.locator("#fomoPublicStatus")).to_contain_text("RADAR")
+    # The randomly selected synthetic RADAR token is not the uploaded PEPE contract:
+    # correct fail-closed output is NO EXACT MATCH (or no selected token).
+    status=page.locator("#fomoPublicStatus").inner_text()
+    assert status.startswith("NO "), "Unexpected trade suggestion: "+status
     page.locator("#fomoPublicClear").click()
     expect(page.locator("#fomoPublicReports .fomo-public-row")).to_have_count(0)
     assert "$" in page.locator("#fomoTradeNet").inner_text()
