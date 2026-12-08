@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bg">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -261,6 +261,28 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
 .quant-bundle-cta:hover,.quant-bundle-cta:focus-visible{border-color:#35f08d;color:#dbffeb;background:#103341;text-decoration:none}
 .quant-bundle-note{padding:10px 12px;border:1px solid #315064;background:#0a1826;border-radius:10px}
 @media(max-width:420px){.quant-bundle-cta{font-size:10px;padding:8px 9px}}
+/* FOMO-specific addon within the untouched original dark/cyan UI. */
+.fomo-trade-panel{border-top:1px solid var(--line2);padding:7px 10px 12px}
+.fomo-trade-panel .ph{margin:-7px -10px 10px}
+.fomo-note{padding:8px;background:#0c2231;border:1px solid #28516c}
+.fomo-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fomo-fields label{display:grid;gap:4px;min-width:0}
+.fomo-fields input,.fomo-fields select{width:100%;min-width:0}
+.fomo-costs{border:1px solid var(--line2);padding:8px;margin:10px 0}
+.fomo-costs summary{color:var(--cyan);font-weight:700;cursor:pointer}
+.fomo-costs .fomo-fields{margin-top:10px}
+.fomo-output{margin:10px 0}.fomo-output b{overflow-wrap:anywhere}
+.fomo-warning{background:#25181b;color:#ffb8c5;border:1px solid #733845;padding:7px}
+@media(max-width:480px){.fomo-fields{grid-template-columns:1fr}}
+/* External public evidence ledger; preserve original Radar/Planner design. */
+.fomo-public-signal-panel{border-top:1px solid var(--line2);padding:10px}
+.fomo-public-signal-panel .ph{margin:-10px -10px 10px}
+.fomo-public-reports{margin-top:8px;display:grid;gap:8px}
+.fomo-public-row{padding:9px;border:1px solid #28516b;background:#0a1c2a;overflow-wrap:anywhere}
+.fomo-public-row strong{color:#43d9ff}
+.fomo-public-row small{display:block;color:#b1c6d6;margin-top:3px}
+.fomo-public-risk{margin-top:9px;color:#ffbe8e}
+@media(max-width:480px){#fomoPublicReportInput{max-width:100%}}
 </style>
 </head>
 <body>
@@ -274,11 +296,11 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
   <a id="quantProfitLauncher" class="quant-bundle-cta" href="./quant-market-lab.html"
      aria-label="Open Market Sources and Profit Calculator, research only"
      data-research-only="true">MARKET SOURCES + PROFIT CALCULATOR <span aria-hidden="true">↗</span></a>
-  <button class="btn" data-act="scan" title="Пусни цикъл сега">SCAN NOW</button>
+  <button class="btn" data-act="scan" title="Run scan now">SCAN NOW</button>
   <button class="btn" data-act="pause" id="pauseBtn">PAUSE</button>
 </header>
 <div id="storeBanner" class="callout bad" hidden style="margin:8px 10px 0"></div>
-<section class="kpis" id="kpis" aria-label="Ключови показатели"></section>
+<section class="kpis" id="kpis" aria-label="Key metrics"></section>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 
 <main>
@@ -288,7 +310,7 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
       <div class="col">
         <div class="panel">
           <div class="ph"><i>◆</i> RADAR SCOPE <span class="r" id="radarInfo"></span></div>
-          <div class="radar-wrap"><canvas id="radar" width="300" height="300" aria-label="Радар: ринговете са етапи на pump-а, цветът е решението"></canvas></div>
+          <div class="radar-wrap"><canvas id="radar" width="300" height="300" aria-label="Radar: rings indicate pump stages; color indicates decision"></canvas></div>
           <div class="legend">
             <span><i style="background:#35f08d"></i>ALLOW PAPER</span>
             <span><i style="background:#43d9ff"></i>WATCH</span>
@@ -298,7 +320,7 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
           </div>
         </div>
         <div class="panel">
-          <div class="ph"><i>◆</i> STAGE FUNNEL <span class="r">зелено = ALLOW PAPER</span></div>
+          <div class="ph"><i>◆</i> STAGE FUNNEL <span class="r">green = ALLOW PAPER</span></div>
           <div class="pb"><div class="fun" id="funnel"></div></div>
         </div>
         <div class="panel">
@@ -311,24 +333,24 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
         <div class="panel">
           <div class="ph"><i>◆</i> LIVE SIGNALS <span class="r" id="sigInfo"></span></div>
           <div class="toolbar">
-            <input type="search" id="q" placeholder="търси символ / адрес" aria-label="Търсене" style="width:170px">
+            <input type="search" id="q" placeholder="search symbol / address" aria-label="Search" style="width:170px">
             <span id="decChips"></span>
           </div>
           <div class="scroll sig-scroll"><table class="t" id="sig"></table></div>
         </div>
         <div class="quant">
           <div class="panel">
-            <div class="ph"><i>◆</i> LIQUIDITY × Δ1H <span class="r">размер = обем 1h</span></div>
+            <div class="ph"><i>◆</i> LIQUIDITY × Δ1H <span class="r">size = 1h volume</span></div>
             <div class="pb"><canvas class="chart" id="scatter" height="230"></canvas></div>
           </div>
           <div class="panel">
             <div class="ph"><i>◆</i> RADAR SCORE DISTRIBUTION <span class="r" id="histInfo"></span></div>
             <div class="pb"><div class="hist" id="hist"></div><div class="hist-ax"><span>0</span><span>50</span><span>100</span></div>
-              <div class="hint" style="margin-top:6px">Синьо ≥ QUALIFY · зелено ≥ PAPER праг</div></div>
+              <div class="hint" style="margin-top:6px">Blue ≥ QUALIFY · green ≥ PAPER threshold</div></div>
           </div>
         </div>
         <div class="panel">
-          <div class="ph"><i>◆</i> HEAT GRID · TOP 20 BY RADAR <span class="r">зелено = силно / червено = слабо или рисково</span></div>
+          <div class="ph"><i>◆</i> HEAT GRID · TOP 20 BY RADAR <span class="r">green = strong / red = weak or risky</span></div>
           <div class="scroll"><table class="t heat" id="heat"></table></div>
         </div>
       </div>
@@ -336,12 +358,12 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
       <div class="col snapcol">
         <div class="panel">
           <div class="ph"><i>◆</i> PUMPCALL SNAPSHOT <span class="r" id="snapInfo"></span></div>
-          <div id="snap" class="snap"><div class="empty">Избери токен от таблицата или радара.</div></div>
+          <div id="snap" class="snap"><div class="empty">Select a token from the table or radar.</div></div>
         </div>
         <div class="panel" id="positionPlannerPanel">
           <div class="ph"><i>◆</i> POSITION PLANNER <span class="r">v0.3 · PAPER ONLY</span></div>
           <div class="pb">
-            <div id="ppStatus" class="pp-status">Избери token. Planner = execution/risk translation.</div>
+            <div id="ppStatus" class="pp-status">Select a token. Planner = execution/risk translation.</div>
             <div class="pp-grid">
               <label>Paper capital ($)<input id="ppCapital" type="number" min="1" step="0.01" value="10"></label>
               <label>Max net loss ($)<input id="ppRisk" type="number" min="0.10" step="0.01" value="1"></label>
@@ -366,6 +388,57 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
             </div>
           </div>
           <div id="ppOut" class="sect"><div class="empty">Signal → Analyst validation → Position Planner → Calculator → Risk Gate → Paper Snapshot.</div></div>
+          <!-- FOMO ONLY: read-only trade analysis inside original Position Planner -->
+          <section id="fomoTradePanel" class="pb fomo-trade-panel" aria-label="FOMO Trade Intelligence hypothetical">
+            <div class="ph"><i>◆</i> FOMO TRADE INTELLIGENCE <span class="r">SPOT · PERPS LONG / SHORT</span></div>
+            <p class="mini fomo-note">FOMO market availability UNVERIFIED. CoinGecko, DEX Screener and X NOT CONNECTED. All rates, prices and outcomes are synthetic assumptions. No real funds.</p>
+            <div class="pp-grid fomo-fields">
+              <label>Scenario<select id="fomoTradeScenario"><option value="breakout">Early momentum · Spot</option><option value="concentration">Holder risk · Spot</option><option value="chase">Late chase · Spot</option><option value="stale">Stale source · blocked</option><option value="perpsLong">FOMO Perps LONG</option><option value="perpsShort">FOMO Perps SHORT</option></select></label>
+              <label>FOMO trade mode<select id="fomoTradeMode"><option value="SPOT">SPOT BUY / SELL</option><option value="PERPS_LONG">PERPS LONG</option><option value="PERPS_SHORT">PERPS SHORT</option></select></label>
+              <label>Hypothetical notional ($)<input id="fomoTradeNotional" type="number" step="any" value="1000"></label>
+              <label>Entry reference ($)<input id="fomoTradeEntry" type="number" step="any" value="103"></label>
+              <label>Exit hypothesis ($)<input id="fomoTradeExit" type="number" step="any" value="115"></label>
+              <label>Risk stop ($)<input id="fomoTradeStop" type="number" step="any" value="97"></label>
+              <label>Illustrative leverage<input id="fomoTradeLeverage" type="number" min="1" max="20" step="1" value="1"></label>
+            </div>
+            <details class="fomo-costs"><summary>Assumed fee / slippage / funding · editable, NOT verified</summary>
+              <div class="pp-grid fomo-fields">
+                <label>Assumed FOMO fee bps/side<input id="fomoTradeFomoFeeBps" type="number" step="any" value="5"></label>
+                <label>Protocol fee bps/side<input id="fomoTradeProtocolFeeBps" type="number" step="any" value="0"></label>
+                <label>Round-trip slippage bps<input id="fomoTradeSlippageRoundTripBps" type="number" step="any" value="16"></label>
+                <label>Funding cost bps<input id="fomoTradeFundingCostBps" type="number" step="any" value="0"></label>
+                <label>Spot network cost ($)<input id="fomoTradeNetworkCostUsd" type="number" step="any" value="0"></label>
+              </div>
+            </details>
+            <div class="toolbar"><span class="mini" id="fomoTradeSelected">DEMO TOKEN</span>
+              <button type="button" class="btn vi" id="fomoTradeUseSelected">USE SELECTED RADAR REFERENCE</button></div>
+            <div class="pp-money fomo-output">
+              <span>Hypothetical gross</span><b id="fomoTradeGross">—</b>
+              <span>All modeled costs</span><b id="fomoTradeCosts">—</b>
+              <span>Hypothetical NET P&amp;L</span><b id="fomoTradeNet">—</b>
+              <span>Stop outcome after costs</span><b id="fomoTradeStopNet">—</b>
+              <span>Estimated break-even</span><b id="fomoTradeBreakEven">—</b>
+              <span>Capital / illustrative margin</span><b id="fomoTradeMargin">—</b>
+              <span>NET ROI on notional</span><b id="fomoTradeRoi">—</b>
+            </div>
+            <p class="mini fomo-warning" id="fomoTradeStatus" aria-live="polite">HYPOTHETICAL ONLY · NO PAPER / NO ORDERS</p>
+            <button type="button" class="btn vi" id="fomoTradeExport" disabled>EXPORT HYPOTHETICAL JSON</button>
+            <span class="mini">Listing UNKNOWN · Liquidation UNKNOWN · Verified profit NULL</span>
+          </section>
+          <!-- External PUBLIC context only. Not a FOMO instrument or trading gate. -->
+          <section id="fomoPublicSignalPanel" class="pb fomo-public-signal-panel" aria-label="FOMO public market activity review">
+            <div class="ph"><i>◆</i> PUBLIC SIGNAL EVIDENCE <span class="r">RESEARCH ONLY · NOT FOMO TRADE ELIGIBILITY</span></div>
+            <p class="mini fomo-note">Read-only evaluation reports from CoinGecko / DEX Screener. FOMO market availability, CoinGecko/DEX licensing, X, FOMOAPI and actual trades are NOT VERIFIED here. No PAPER unlock.</p>
+            <div class="toolbar">
+              <label class="mini" for="fomoPublicReportInput">IMPORT EVALUATOR JSON (LOCAL ONLY)</label>
+              <input id="fomoPublicReportInput" type="file" accept=".json,application/json" multiple>
+              <button type="button" class="btn vi" id="fomoPublicMatchSelected">MATCH SELECTED RADAR CONTRACT</button>
+              <button type="button" class="btn" id="fomoPublicClear">CLEAR IMPORTS</button>
+            </div>
+            <div class="mini" id="fomoPublicStatus" role="status" aria-live="polite">NO REPORTS IMPORTED · FOMO DATA NOT CONNECTED</div>
+            <div id="fomoPublicReports" class="fomo-public-reports" aria-label="Imported public market observations"></div>
+            <p class="mini fomo-public-risk">WATCH / RISK_WATCH are public research observations, never a FOMO Spot, LONG or SHORT entry signal. Reports older than 5 minutes or mismatched identities are rejected or marked VERIFY. All outputs remain non-trading.</p>
+          </section>
           <div class="quant-bundle-note" style="margin:9px 12px 12px">
             <div class="mini" style="margin-bottom:8px">Separate research-only SPOT reference calculator. Does not qualify PAPER trades or change the locked Position Planner / Security Gate. Current supported venues depend on live source and browser CORS status.</div>
             <a id="quantProfitFromPlanner" class="quant-bundle-cta" href="./quant-market-lab.html"
@@ -396,17 +469,17 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
     </div>
   </section>
 
-  <section class="view" id="v-limits" role="tabpanel"><div class="panel"><div class="ph"><i>◆</i> ENTRY LIMITS <span class="r">активни планове · заключени при квалификация</span></div><div class="scroll" id="limits"></div></div></section>
+  <section class="view" id="v-limits" role="tabpanel"><div class="panel"><div class="ph"><i>◆</i> ENTRY LIMITS <span class="r">active plans · locked at qualification</span></div><div class="scroll" id="limits"></div></div></section>
   <section class="view" id="v-tpsl" role="tabpanel"><div id="tpsl"></div></section>
   <section class="view" id="v-missed" role="tabpanel"><div id="missed"></div></section>
   <section class="view" id="v-results" role="tabpanel"><div id="results"></div></section>
   <section class="view" id="v-esdb" role="tabpanel"><div id="esdb"></div></section>
   <section class="view" id="v-research" role="tabpanel">
     <div class="panel">
-      <div class="ph"><i>◆</i> RESEARCH & TRACKING <span class="r">проучвания, бележки, проследяване на монети</span></div>
+      <div class="ph"><i>◆</i> RESEARCH & TRACKING <span class="r">research, notes and token tracking</span></div>
       <div class="toolbar">
         <select id="rsChain" aria-label="Chain"><option>solana</option><option>base</option><option>bsc</option><option>ethereum</option></select>
-        <input type="text" id="rsAddr" placeholder="contract / mint адрес" style="width:320px" aria-label="Адрес">
+        <input type="text" id="rsAddr" placeholder="contract / mint address" style="width:320px" aria-label="Address">
         <button class="btn go" data-act="rs-add">ADD & TRACK</button>
         <span class="spacer"></span>
         <button class="btn" data-act="rs-export">EXPORT RESEARCH JSON</button>
@@ -420,18 +493,18 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
         <div class="toolbar" id="errFilters"></div><div id="errList" class="scroll" style="max-height:620px"></div></div>
       <div class="panel"><div class="ph"><i>◆</i> BUG REPORT</div>
         <div class="pb" style="display:grid;gap:8px">
-          <label class="f">Модул<select id="bugModule"><option>LIVE SIGNALS</option><option>SCORING / ENGINE</option><option>ENTRY / TP / SL</option><option>PAPER ENGINE</option><option>EARLY SIGNAL DB</option><option>RESEARCH</option><option>API: DEXSCREENER</option><option>API: GECKOTERMINAL / COINGECKO</option><option>API: BIRDEYE</option><option>API: FOMO</option><option>UI</option></select></label>
-          <label class="f">Тежест<select id="bugLevel"><option value="ERROR">ERROR — грешен резултат / счупено</option><option value="WARN">WARN — съмнително поведение</option><option value="INFO">INFO — идея / наблюдение</option></select></label>
-          <label class="f">Какво се случи<input type="text" id="bugTitle" placeholder="напр. TP1 не се отчете, въпреки че цената мина нивото"></label>
-          <label class="f">Стъпки / контекст<textarea id="bugSteps" rows="4" placeholder="токен, време, какво очакваше"></textarea></label>
-          <div class="row"><label class="hint"><input type="checkbox" id="bugSnap" checked> приложи snapshot на избрания токен</label><span class="spacer"></span><button class="btn go" data-act="bug-save">LOG BUG</button></div>
+          <label class="f">Module<select id="bugModule"><option>LIVE SIGNALS</option><option>SCORING / ENGINE</option><option>ENTRY / TP / SL</option><option>PAPER ENGINE</option><option>EARLY SIGNAL DB</option><option>RESEARCH</option><option>API: DEXSCREENER</option><option>API: GECKOTERMINAL / COINGECKO</option><option>API: BIRDEYE</option><option>API: FOMO</option><option>UI</option></select></label>
+          <label class="f">Severity<select id="bugLevel"><option value="ERROR">ERROR — incorrect result / broken</option><option value="WARN">WARN — unexpected behavior</option><option value="INFO">INFO — idea / observation</option></select></label>
+          <label class="f">What happened<input type="text" id="bugTitle" placeholder="e.g. TP1 was not recorded despite price crossing the level"></label>
+          <label class="f">Steps / context<textarea id="bugSteps" rows="4" placeholder="token, time, expected behavior"></textarea></label>
+          <div class="row"><label class="hint"><input type="checkbox" id="bugSnap" checked> attach snapshot of selected token</label><span class="spacer"></span><button class="btn go" data-act="bug-save">LOG BUG</button></div>
         </div>
       </div>
     </div>
   </section>
   <section class="view" id="v-config" role="tabpanel"><div id="config"></div></section>
 </main>
-<footer>FOMO Quant Screen Unified v0.3.3 RC е инструмент за проучване и paper тестове — не изпълнява реални сделки и не е финансов съвет. Данни: DEX Screener, GeckoTerminal/CoinGecko, Birdeye, FOMO API (по избор), X News API (по избор). Всичко се пази локално в този браузър. © 2026 Dragostin · Source-Available Noncommercial License 1.0 — комерсиална употреба само с разрешение.</footer>
+<footer>FOMO Quant Screen Unified v0.3.3 RC is a research and paper-testing tool — it does not execute real trades and is not financial advice. Data sources (subject to availability): DEX Screener, GeckoTerminal/CoinGecko, Birdeye, FOMO API (optional), X News API (optional). Data is stored locally in this browser. © 2026 Dragostin · Source-Available Noncommercial License 1.0 — commercial use requires permission.</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -655,7 +728,7 @@ const Store = {
       try {
         this.db = await new Promise((res, rej) => { const r = indexedDB.open('pumpcall-radar', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('IndexedDB blocked')); });
         this.kind = 'idb';
-      } catch (e) { Log.add('WARN', 'APP', 'STORAGE', 'IndexedDB недостъпна — ползвам localStorage (малка квота, споделена с другите github.io страници)', e && e.message); }
+      } catch (e) { Log.add('WARN', 'APP', 'STORAGE', 'IndexedDB unavailable — using localStorage (small quota shared with other github.io pages)', e && e.message); }
     }
     if (this.kind !== 'idb') this.kind = 'ls';
     try { if (navigator.storage && navigator.storage.persist) this.persisted = await navigator.storage.persist(); } catch (e) { }
@@ -688,13 +761,13 @@ const Store = {
     for (const k of old) { try { obj[k.slice(12)] = JSON.parse(localStorage.getItem(k)); } catch (e) { } }
     if (!have.paper) await this.setMany(obj, 'live');
     old.forEach(k => localStorage.removeItem(k));
-    Log.add('INFO', 'APP', 'STORAGE', `Преместих ${old.length} стари записа от localStorage в IndexedDB и освободих localStorage`);
+    Log.add('INFO', 'APP', 'STORAGE', `Moved ${old.length} old records from localStorage to IndexedDB and freed localStorage`);
   },
   async save(obj) {
     if (this.busy) { this.again = obj; return; }
     this.busy = true;
-    try { await this.setMany(obj); if (!this.ok) Log.add('INFO', 'APP', 'STORAGE', 'Записът отново работи'); this.ok = true; this.lastOk = Date.now(); this.lastErr = null; }
-    catch (e) { const was = this.ok; this.ok = false; this.lastErr = (e && (e.name || e.message)) || 'error'; if (was) Log.add('ERROR', 'APP', 'STORAGE', `Записът не мина (${this.lastErr}) — данните НЕ се пазят. Направи EXPORT BACKUP веднага.`, e && e.message); }
+    try { await this.setMany(obj); if (!this.ok) Log.add('INFO', 'APP', 'STORAGE', 'Storage is working again'); this.ok = true; this.lastOk = Date.now(); this.lastErr = null; }
+    catch (e) { const was = this.ok; this.ok = false; this.lastErr = (e && (e.name || e.message)) || 'error'; if (was) Log.add('ERROR', 'APP', 'STORAGE', `Save failed (${this.lastErr}) — data is NOT being saved. EXPORT BACKUP immediately.`, e && e.message); }
     finally { this.busy = false; if (this.again) { const a = this.again; this.again = null; this.save(a); } }
   },
   async estimate() {
@@ -736,29 +809,29 @@ const API = {
         const ra = num(r.headers.get('Retry-After'), 0) * 1000;
         st.backoff = Math.min(300000, Math.max(ra, st.backoff ? st.backoff * 2 : 15000)); st.backoffUntil = Date.now() + st.backoff;
         st.err++; st.lastErr = '429'; st.lastErrTs = Date.now();
-        Log.add('WARN', src, 'RATE_LIMIT', `429 Too Many Requests — пауза ${Math.round(st.backoff / 1000)}s`, cleanUrl(url)); return null;
+        Log.add('WARN', src, 'RATE_LIMIT', `429 Too Many Requests — retry delay ${Math.round(st.backoff / 1000)}s`, cleanUrl(url)); return null;
       }
       if (!r.ok) {
         st.err++; st.lastErr = 'HTTP ' + r.status; st.lastErrTs = Date.now();
         if (r.status === 401 || r.status === 403) { st.backoff = 600000; st.backoffUntil = Date.now() + st.backoff; }
         else if (r.status >= 500) { st.backoff = Math.min(120000, (st.backoff || 10000) * 2); st.backoffUntil = Date.now() + st.backoff; }
-        const hint = (r.status === 401 || r.status === 403) ? ' — провери API ключа в CONFIG' : '';
+        const hint = (r.status === 401 || r.status === 403) ? ' — check the API key in CONFIG' : '';
         Log.add('ERROR', src, 'HTTP_' + r.status, `HTTP ${r.status}${hint}`, cleanUrl(url)); return null;
       }
       const txt = await r.text(); let j;
-      try { j = JSON.parse(txt); } catch (e) { st.err++; st.lastErr = 'PARSE'; st.lastErrTs = Date.now(); Log.add('ERROR', src, 'PARSE', 'Отговорът не е валиден JSON', cleanUrl(url) + ' :: ' + txt.slice(0, 160)); return null; }
+      try { j = JSON.parse(txt); } catch (e) { st.err++; st.lastErr = 'PARSE'; st.lastErrTs = Date.now(); Log.add('ERROR', src, 'PARSE', 'Response is not valid JSON', cleanUrl(url) + ' :: ' + txt.slice(0, 160)); return null; }
       st.ok++; st.lastOk = Date.now(); st.backoff = 0; st.lastErr = null; return j;
     } catch (e) {
       st.err++; const ab = e.name === 'AbortError'; st.lastErr = ab ? 'TIMEOUT' : 'NETWORK'; st.lastErrTs = Date.now();
       st.backoff = Math.min(120000, (st.backoff || 5000) * 2); st.backoffUntil = Date.now() + st.backoff;
-      Log.add('ERROR', src, ab ? 'TIMEOUT' : 'NETWORK', ab ? 'Timeout (12s)' : `Мрежова грешка или CORS блокиране (${e.message})`, cleanUrl(url)); return null;
+      Log.add('ERROR', src, ab ? 'TIMEOUT' : 'NETWORK', ab ? 'Timeout (12s)' : `Network error or CORS block (${e.message})`, cleanUrl(url)); return null;
     } finally { clearTimeout(to); }
   },
   due(tag, every) { const n = Date.now(), k = '_d_' + tag; if (!this[k] || n - this[k] >= every) { this[k] = n; return true; } return false; },
   health(src) { const st = S.api[src]; if (!st || !st.calls) return 'off'; if (Date.now() < st.backoffUntil) return st.ok ? 'warn' : 'err'; if (st.lastErr) return st.ok ? 'warn' : 'err'; return 'ok'; },
   avgLat(src) { const l = S.api[src]?.lat || []; return l.length ? l.reduce((a, b) => a + b, 0) / l.length : null; }
 };
-function schemaWarn(src, name, j) { Log.add('WARN', src, 'SCHEMA', `${name}: неочакван формат на отговора`, 'keys: ' + Object.keys(j || {}).slice(0, 14).join(',')); }
+function schemaWarn(src, name, j) { Log.add('WARN', src, 'SCHEMA', `${name}: unexpected response format`, 'keys: ' + Object.keys(j || {}).slice(0, 14).join(',')); }
 
 /* =====================================================================
    DISCOVERY + NORMALIZER
@@ -781,7 +854,7 @@ const Disc = {
 };
 function applyPair(t, p) {
   const price = num(p.priceUsd, NaN);
-  if (!(price > 0)) { t.miss++; if (!t._pxWarn) { t._pxWarn = 1; Log.add('WARN', CFG.mode === 'sim' ? 'SIM' : 'DEX', 'SCHEMA', `${p?.baseToken?.symbol || t.key}: няма priceUsd`, t.address); } return; }
+  if (!(price > 0)) { t.miss++; if (!t._pxWarn) { t._pxWarn = 1; Log.add('WARN', CFG.mode === 'sim' ? 'SIM' : 'DEX', 'SCHEMA', `${p?.baseToken?.symbol || t.key}: missing priceUsd`, t.address); } return; }
   const now = Clock.now();
   t.symbol = p.baseToken?.symbol || t.symbol; t.name = p.baseToken?.name || t.name;
   t.pairAddress = p.pairAddress; t.dexId = p.dexId; t.url = p.url; t.icon = p.info?.imageUrl || t.icon;
@@ -934,7 +1007,7 @@ function parseFomoSwaps(list, trader) {
     const t = side === 'buy' ? Disc.see(chain, addr, 'fomo') : S.tokens.get(keyOf(chain, addr));
     if (t) addFomoEv(t, { ts, trader, usd: num(s.amountUsd ?? s.usdValue ?? s.valueUsd ?? s.usd ?? s.value_usd ?? s.volumeUsd, 0), side });
   }
-  if (bad && bad === list.length) Log.add('WARN', 'FOMO', 'SCHEMA', 'swaps: не разпознах token/side/time полетата — провери формата', 'keys: ' + Object.keys(list[0] || {}).slice(0, 16).join(','));
+  if (bad && bad === list.length) Log.add('WARN', 'FOMO', 'SCHEMA', 'swaps: unrecognized token/side/time fields — check the format', 'keys: ' + Object.keys(list[0] || {}).slice(0, 16).join(','));
 }
 
 /* =====================================================================
@@ -1138,8 +1211,8 @@ function stageOf(t, f, s) {
   return 0;
 }
 function outsideUniverse(t, f) {
-  if (f.ageMin != null && f.ageMin > CFG.filters.maxAgeH * 60) return `age ${F.age(f.ageMin)} > ${CFG.filters.maxAgeH}h — извън universe`;
-  if (CFG.gates.maxMc > 0 && t.m.mc > CFG.gates.maxMc) return `MC ${F.usd(t.m.mc)} > ${F.usd(CFG.gates.maxMc)} — не е ранен pump`;
+  if (f.ageMin != null && f.ageMin > CFG.filters.maxAgeH * 60) return `age ${F.age(f.ageMin)} > ${CFG.filters.maxAgeH}h — outside the universe`;
+  if (CFG.gates.maxMc > 0 && t.m.mc > CFG.gates.maxMc) return `MC ${F.usd(t.m.mc)} > ${F.usd(CFG.gates.maxMc)} — not an early pump`;
   return null;
 }
 function finalScores(t, f, s, now) {
@@ -1238,7 +1311,7 @@ function decide(t) {
       else {
         if(s.radar<g.paper) why.push(`radar ${Math.round(s.radar)} < paper ${g.paper}`);
         if(s.copy<g.minCopy) why.push(`copyability ${Math.round(s.copy)} < ${g.minCopy}`);
-        if(s.pumpSignal<g.minPump) why.push(`pump signal ${Math.round(s.pumpSignal)} < ${g.minPump} — няма pump`);
+        if(s.pumpSignal<g.minPump) why.push(`pump signal ${Math.round(s.pumpSignal)} < ${g.minPump} — no pump`);
         if(s.ess<g.minEss) why.push(`ESS ${Math.round(s.ess)} < ${g.minEss}`);
         if(t.stage===3 && !g.allowStage3) why.push('BREAKOUT — paper off (config)');
         if(t.stage===0) why.push('no early activity');
@@ -1565,13 +1638,13 @@ const Planner={
   pick(o,n){var a=this.flat(o);for(var i=0;i<n.length;i++){var k=n[i].toLowerCase(),h=a.find(function(x){return x[0]===k&&x[1]!=null&&x[1]!=='';});if(h)return h[1];}return null;},
   pct(v){if(v==null)return null;if(typeof v==='string')v=parseFloat(v.replace('%',''));v=Number(v);return isFinite(v)?(v>0&&v<=1?v*100:v):null;},
   extract(j){return{contract:this.pick(j,['contract','token_address','tokenAddress','mint','address']),direction:this.pick(j,['direction','side','bias']),confidence:this.pct(this.pick(j,['confidence','confidence_pct','confidenceScore'])),decision:this.pick(j,['decision','final_decision','action','paper_eligible'])};},
-  async importAnalyst(file){try{var j=JSON.parse(await file.text()),x=this.extract(j),t=S.sel&&S.tokens.get(S.sel);if(!t){toast('Първо избери token');return;}if(!x.contract||String(x.contract).toLowerCase()!==String(t.address).toLowerCase()){toast('Analyst JSON contract не съвпада с token',5000);return;}S.planner.analyst=j;S.planner.analystExtract=x;S.planner.analystKey=t.key;S.planner.plan=null;Log.add('INFO','PLANNER','ANALYST_IMPORT',t.symbol+' analyst JSON',t.key);this.render();}catch(e){toast('Невалиден Analyst JSON: '+e.message,5000);}},
+  async importAnalyst(file){try{var j=JSON.parse(await file.text()),x=this.extract(j),t=S.sel&&S.tokens.get(S.sel);if(!t){toast('Select a token first');return;}if(!x.contract||String(x.contract).toLowerCase()!==String(t.address).toLowerCase()){toast('Analyst JSON contract does not match the token',5000);return;}S.planner.analyst=j;S.planner.analystExtract=x;S.planner.analystKey=t.key;S.planner.plan=null;Log.add('INFO','PLANNER','ANALYST_IMPORT',t.symbol+' analyst JSON',t.key);this.render();}catch(e){toast('Invalid Analyst JSON: '+e.message,5000);}},
   gate(t){var r=[],ax=S.planner.analystKey===t.key?S.planner.analystExtract:null,st='ALLOW PAPER';function rej(x){st='REJECT';r.push(x);}function wat(x){if(st!=='REJECT')st='WATCH';r.push(x);}if(!t.m||!t.s||!t.f||!(t.m.price>0))rej('missing market data');if(t.decision==='REJECT'||t.decision==='TOO LATE')rej('Quant '+t.decision);else if(t.decision!=='ALLOW PAPER')wat('Quant not ALLOW PAPER');if(t.entryState==='CHASED')rej('DO NOT CHASE');else if(t.entryState!=='IN ZONE')wat('entry not IN ZONE');if(t.m.liq<CFG.gates.minLiq)rej('liquidity below gate');if(t.s.copy<CFG.gates.minCopy)rej('copyability below gate');var sg=securityGateOf(t);if(sg.status==='FAIL')rej('security FAIL');else if(sg.status!=='PASS')wat('security not PASS');if(!ax)wat('Analyst JSON missing');else{if(!ax.contract||String(ax.contract).toLowerCase()!==String(t.address).toLowerCase())rej('Analyst contract identity missing or mismatch');var d=String(ax.decision||'').toUpperCase(),dir=String(ax.direction||'').toUpperCase(),qd=qsDirection(t);if(/REJECT|BLOCK|INVALID|NO.?TRADE/.test(d))rej('Analyst reject');if(dir&&qd&&qd!=='UNKNOWN'&&!dir.includes(qd)&&!(qd==='LONG'&&dir.includes('BUY')))rej('direction conflict');if(!/^(ALLOW PAPER|ALLOW_PAPER)$/.test(d))wat('Analyst ALLOW PAPER approval missing');if(qd!=='LONG')wat('Quant direction not LONG');}return{status:st,reasons:r,analyst:ax};},
-  build(){var t=S.sel&&S.tokens.get(S.sel);if(!t||!t.m){toast('Избери token');return;}var cap=Number($('#ppCapital').value),risk=Number($('#ppRisk').value),buf=Number($('#ppBuffer').value);if(!(cap>0&&risk>0&&risk<cap&&buf>=0)){toast('Провери capital / risk');return;}var g=this.gate(t),sp=Math.max(0,slip(cap,t.m.liq)),fee=cap*(Number(CFG.paper.feePct)||0)/100*2,cost=cap*sp/100*2+fee+buf,avail=Math.max(0,risk-cost),slp=avail/cap*100,struct=t.plan&&t.plan.slPct?t.plan.slPct:clamp((t.f.volUnit||3)*CFG.plan.slMult,CFG.plan.slMin,CFG.plan.slMax);slp=Math.max(0,Math.min(9.5,slp));if(avail/cap*100<Math.min(struct,6)){g.status='REJECT';g.reasons.push('risk budget too small for structural stop');}var fill=t.m.price*(1+sp/100),qty=cap/fill,ax=g.analyst,q=[t.s.radar,t.s.copy,100-t.s.risk,t.s.ess,ax&&ax.confidence].filter(isFinite),qual=q.length?q.reduce(function(a,b){return a+b;},0)/q.length:t.s.radar,tp=qual>=80?[20,40,70]:qual>=65?[15,30,50]:[12,22,35],frac=[.2,.3,.3];var lv=tp.map(function(x,i){return{name:'TP'+(i+1),pct:x,price:fill*(1+x/100),exitFrac:frac[i],fullUsd:cap*x/100,partialUsd:cap*frac[i]*x/100};});S.planner.plan={schema:'fomo.position-planner.v0.3',createdAt:new Date().toISOString(),decision:g.status,gate:g,token:{key:t.key,chain:t.chain,address:t.address,symbol:t.symbol},capitalUsd:cap,maxNetLossUsd:risk,maxHoldHours:24,qualityScore:Math.round(qual),execution:{marketPrice:t.m.price,fill:fill,qty:qty,slipPct:sp,feesUsd:fee,bufferUsd:buf,costUsd:cost},risk:{structuralStopPct:struct,stopPct:slp,stopPrice:fill*(1-slp/100),netLossUsd:cap*slp/100+cost},targets:{levels:lv,runnerFrac:.2},quant:{decision:t.decision,direction:qsDirection(t),radar:t.s.radar,copy:t.s.copy,risk:t.s.risk},analyst:ax};this.render();},
+  build(){var t=S.sel&&S.tokens.get(S.sel);if(!t||!t.m){toast('Select a token');return;}var cap=Number($('#ppCapital').value),risk=Number($('#ppRisk').value),buf=Number($('#ppBuffer').value);if(!(cap>0&&risk>0&&risk<cap&&buf>=0)){toast('Check capital / risk');return;}var g=this.gate(t),sp=Math.max(0,slip(cap,t.m.liq)),fee=cap*(Number(CFG.paper.feePct)||0)/100*2,cost=cap*sp/100*2+fee+buf,avail=Math.max(0,risk-cost),slp=avail/cap*100,struct=t.plan&&t.plan.slPct?t.plan.slPct:clamp((t.f.volUnit||3)*CFG.plan.slMult,CFG.plan.slMin,CFG.plan.slMax);slp=Math.max(0,Math.min(9.5,slp));if(avail/cap*100<Math.min(struct,6)){g.status='REJECT';g.reasons.push('risk budget too small for structural stop');}var fill=t.m.price*(1+sp/100),qty=cap/fill,ax=g.analyst,q=[t.s.radar,t.s.copy,100-t.s.risk,t.s.ess,ax&&ax.confidence].filter(isFinite),qual=q.length?q.reduce(function(a,b){return a+b;},0)/q.length:t.s.radar,tp=qual>=80?[20,40,70]:qual>=65?[15,30,50]:[12,22,35],frac=[.2,.3,.3];var lv=tp.map(function(x,i){return{name:'TP'+(i+1),pct:x,price:fill*(1+x/100),exitFrac:frac[i],fullUsd:cap*x/100,partialUsd:cap*frac[i]*x/100};});S.planner.plan={schema:'fomo.position-planner.v0.3',createdAt:new Date().toISOString(),decision:g.status,gate:g,token:{key:t.key,chain:t.chain,address:t.address,symbol:t.symbol},capitalUsd:cap,maxNetLossUsd:risk,maxHoldHours:24,qualityScore:Math.round(qual),execution:{marketPrice:t.m.price,fill:fill,qty:qty,slipPct:sp,feesUsd:fee,bufferUsd:buf,costUsd:cost},risk:{structuralStopPct:struct,stopPct:slp,stopPrice:fill*(1-slp/100),netLossUsd:cap*slp/100+cost},targets:{levels:lv,runnerFrac:.2},quant:{decision:t.decision,direction:qsDirection(t),radar:t.s.radar,copy:t.s.copy,risk:t.s.risk},analyst:ax};this.render();},
   recordInput(){var e=$('#ppRecordId');return e?String(e.value||'').trim().toUpperCase():'';},
   usedIds(){var a=[];S.planner.journal.forEach(function(r){var id=r&&r.original&&(r.original.testId||r.original.canonicalTestId);if(id)a.push(String(id).toUpperCase());});S.planner.observations.forEach(function(r){if(r&&r.observationId)a.push(String(r.observationId).toUpperCase());});return a;},
   nextId(prefix){var m=0;this.usedIds().forEach(function(id){if(id.startsWith(prefix)){var n=Number(id.slice(prefix.length));if(Number.isInteger(n))m=Math.max(m,n);}});return prefix+String(m+1).padStart(3,'0');},
-  resolveRecordId(kind){var raw=this.recordInput(),prefix=kind==='paper'?'FOMO-P':'FOMO-OBS-',id=raw||this.nextId(prefix);if(kind==='paper'&&!/^FOMO-P\d{3}$/.test(id))throw new Error('PAPER ID трябва да е FOMO-Pxxx');if(kind==='obs'&&!/^FOMO-OBS-\d{3}$/.test(id))throw new Error('Observation ID трябва да е FOMO-OBS-xxx');if(this.usedIds().includes(id))throw new Error('Duplicate RECORD ID: '+id);return id;},
+  resolveRecordId(kind){var raw=this.recordInput(),prefix=kind==='paper'?'FOMO-P':'FOMO-OBS-',id=raw||this.nextId(prefix);if(kind==='paper'&&!/^FOMO-P\d{3}$/.test(id))throw new Error('PAPER ID must be FOMO-Pxxx');if(kind==='obs'&&!/^FOMO-OBS-\d{3}$/.test(id))throw new Error('Observation ID must be FOMO-OBS-xxx');if(this.usedIds().includes(id))throw new Error('Duplicate RECORD ID: '+id);return id;},
   checkpointSpec(){return[{key:'5m',min:5,tol:2},{key:'15m',min:15,tol:3},{key:'30m',min:30,tol:3},{key:'1h',min:60,tol:5},{key:'3h',min:180,tol:10},{key:'6h',min:360,tol:15},{key:'12h',min:720,tol:30},{key:'24h',min:1440,tol:45}];},
   trackFollowUps(){
     var now=Date.now(),changed=false;
@@ -1609,9 +1682,9 @@ const Planner={
   },
   async hash(o){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(o)));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');},
   async lock(){var t=S.sel&&S.tokens.get(S.sel),p=S.planner.plan;if(!t||!p||p.token.key!==t.key){toast('Build plan first');return;}if(p.decision!=='ALLOW PAPER'){toast('Risk Gate veto');return;}var prior=S.planner.journal.find(function(r){return r&&r.original&&r.original.positionPlan&&r.original.positionPlan.createdAt===p.createdAt&&r.original.positionPlan.token&&r.original.positionPlan.token.key===t.key;});if(prior){S.planner.latestSnapshot=prior;toast(prior.original.testId+' already locked');this.render();return;}var id;try{id=this.resolveRecordId('paper');}catch(e){toast(e.message);return;}var o={schema:'fomo.position-snapshot.v0.3',testId:id,recordType:'PAPER',lockedAt:new Date().toISOString(),version:VERSION,quant:{token:{key:t.key,chain:t.chain,address:t.address,symbol:t.symbol},market:t.m,features:t.f,scores:t.s,decision:t.decision,reasons:t.reasons},analyst:S.planner.analystKey===t.key?S.planner.analyst:null,positionPlan:p},h=await this.hash(o),rec={original:o,sha256:h,followUps:[]};S.planner.journal.push(rec);S.planner.latestSnapshot=rec;persist(true);this.render();toast(o.testId+' locked');},
-  exportCurrent(){var t=S.sel&&S.tokens.get(S.sel),p=S.planner.plan&&S.planner.plan.token.key===S.sel?S.planner.plan:null,r=S.planner.latestSnapshot;if(r&&t&&r.original?.positionPlan?.token?.key===t.key&&r.original.positionPlan.createdAt===p?.createdAt){download(r.original.testId+'_snapshot.json',JSON.stringify(r,null,2));return;}if(!t||!p){toast('Няма изграден plan за export');return;}var prior=S.planner.observations.find(function(o){return o&&o.planCreatedAt===p.createdAt&&o.token&&o.token.key===t.key;});if(prior){download(prior.observationId+'_'+(t.symbol||'TOKEN')+'.json',JSON.stringify(prior,null,2));return;}var id;try{id=this.resolveRecordId('obs');}catch(e){toast(e.message);return;}var evidence={schema:'fomo.position-plan-export.v0.3',observationId:id,recordType:'OBSERVATION',planCreatedAt:p.createdAt,exportedAt:new Date().toISOString(),status:'UNLOCKED_PLAN_EVIDENCE',immutable:false,paperEligible:p.decision==='ALLOW PAPER',note:'Evidence export only. Not an immutable PAPER snapshot until Risk Gate allows LOCK SNAPSHOT.',token:{key:t.key,chain:t.chain,address:t.address,symbol:t.symbol,pair:t.pairAddress,dex:t.dexId},quant:{market:t.m,features:t.f,scores:t.s,decision:t.decision,reasons:t.reasons,entryState:t.entryState,securityGate:t.securityGate||securityGateOf(t)},analyst:S.planner.analystKey===t.key?S.planner.analyst:null,positionPlan:p};S.planner.observations.push(evidence);persist(true);download(id+'_'+(t.symbol||'TOKEN')+'.json',JSON.stringify(evidence,null,2));},
+  exportCurrent(){var t=S.sel&&S.tokens.get(S.sel),p=S.planner.plan&&S.planner.plan.token.key===S.sel?S.planner.plan:null,r=S.planner.latestSnapshot;if(r&&t&&r.original?.positionPlan?.token?.key===t.key&&r.original.positionPlan.createdAt===p?.createdAt){download(r.original.testId+'_snapshot.json',JSON.stringify(r,null,2));return;}if(!t||!p){toast('No plan available for export');return;}var prior=S.planner.observations.find(function(o){return o&&o.planCreatedAt===p.createdAt&&o.token&&o.token.key===t.key;});if(prior){download(prior.observationId+'_'+(t.symbol||'TOKEN')+'.json',JSON.stringify(prior,null,2));return;}var id;try{id=this.resolveRecordId('obs');}catch(e){toast(e.message);return;}var evidence={schema:'fomo.position-plan-export.v0.3',observationId:id,recordType:'OBSERVATION',planCreatedAt:p.createdAt,exportedAt:new Date().toISOString(),status:'UNLOCKED_PLAN_EVIDENCE',immutable:false,paperEligible:p.decision==='ALLOW PAPER',note:'Evidence export only. Not an immutable PAPER snapshot until Risk Gate allows LOCK SNAPSHOT.',token:{key:t.key,chain:t.chain,address:t.address,symbol:t.symbol,pair:t.pairAddress,dex:t.dexId},quant:{market:t.m,features:t.f,scores:t.s,decision:t.decision,reasons:t.reasons,entryState:t.entryState,securityGate:t.securityGate||securityGateOf(t)},analyst:S.planner.analystKey===t.key?S.planner.analyst:null,positionPlan:p};S.planner.observations.push(evidence);persist(true);download(id+'_'+(t.symbol||'TOKEN')+'.json',JSON.stringify(evidence,null,2));},
   clear(){S.planner.analyst=null;S.planner.analystExtract=null;S.planner.analystKey=null;S.planner.plan=null;var f=$('#ppAnalystFile');if(f)f.value='';this.render();},
-  render(){var st=$('#ppStatus'),out=$('#ppOut'),as=$('#ppAnalystState');if(!st||!out||!as)return;var t=S.sel&&S.tokens.get(S.sel),ax=S.planner.analystKey===S.sel?S.planner.analystExtract:null;as.textContent=ax?'Analyst: '+(ax.decision||'—')+' · '+(ax.direction||'—')+' · '+(ax.confidence!=null?Math.round(ax.confidence)+'%':'—'):'Analyst validation: not loaded';if(!t||!t.m||!t.s||!t.f){st.className='pp-status';st.textContent='Избери token с market data.';out.innerHTML='<div class="empty">Planner чака Quant signal.</div>';return;}var g=this.gate(t),cl=g.status==='ALLOW PAPER'?'ok':g.status==='WATCH'?'watch':'bad';st.className='pp-status '+cl;st.textContent=g.status+' · '+(t.symbol||'?')+' · '+(g.reasons.join(' · ')||'gates passed');var p=S.planner.plan&&S.planner.plan.token.key===S.sel?S.planner.plan:null;if(!p){out.innerHTML='<div class="mini">Capital $'+($('#ppCapital').value||'10')+' · max net loss $'+($('#ppRisk').value||'1')+' · 24H. Import Analyst JSON, then BUILD PAPER PLAN.</div>';$('#positionPlannerPanel [data-act="pp-lock"]').disabled=true;$('#positionPlannerPanel [data-act="pp-export"]').disabled=true;return;}var h='<h3>POSITION + CALCULATOR</h3><div class="pp-money"><span>Capital</span><b>$'+F.n(p.capitalUsd,2)+'</b><span>Fill</span><b>'+F.px(p.execution.fill)+'</b><span>Quantity</span><b>'+F.n(p.execution.qty,4)+'</b><span>Slippage in/out</span><b>'+F.n(p.execution.slipPct,2)+'% / '+F.n(p.execution.slipPct,2)+'%</b><span>Fees + buffer</span><b>$'+F.n(p.execution.feesUsd+p.execution.bufferUsd,2)+'</b><span>STOP</span><b class="dn">−'+F.n(p.risk.stopPct,2)+'% · '+F.px(p.risk.stopPrice)+'</b><span>Modeled net loss</span><b>−$'+F.n(p.risk.netLossUsd,2)+'</b></div><table class="pp-targets"><thead><tr><th>TP</th><th>Price</th><th>Move</th><th>Exit</th><th>Full $</th><th>Partial $</th></tr></thead><tbody>';p.targets.levels.forEach(function(x){h+='<tr><td class="up">'+x.name+'</td><td>'+F.px(x.price)+'</td><td class="up">+'+F.n(x.pct,0)+'%</td><td>'+Math.round(x.exitFrac*100)+'%</td><td class="up">+$'+F.n(x.fullUsd,2)+'</td><td class="up">+$'+F.n(x.partialUsd,2)+'</td></tr>';});h+='</tbody></table><div class="mini">Runner 20% · max 24H · quality '+p.qualityScore+'/100 · structural stop '+F.n(p.risk.structuralStopPct,1)+'%</div>';if(p.gate.reasons.length)h+='<div class="reasons">'+p.gate.reasons.map(esc).join(' · ')+'</div>';if(S.planner.latestSnapshot&&S.planner.latestSnapshot.original.positionPlan.token.key===t.key){var rr=S.planner.latestSnapshot,fu=rr.followUps||[],ok=fu.filter(function(x){return x.status==='VALIDATED';}).length,miss=fu.filter(function(x){return x.status==='NOT_VERIFIED';}).length;h+='<div class="pp-lock">LOCKED '+esc(rr.original.testId)+' · SHA-256 '+esc(rr.sha256)+' · 24H CP '+ok+'/6 verified'+(miss?' · '+miss+' missed':'')+'</div>';}out.innerHTML=h;$('#positionPlannerPanel [data-act="pp-lock"]').disabled=p.decision!=='ALLOW PAPER';$('#positionPlannerPanel [data-act="pp-export"]').disabled=false;}
+  render(){var st=$('#ppStatus'),out=$('#ppOut'),as=$('#ppAnalystState');if(!st||!out||!as)return;var t=S.sel&&S.tokens.get(S.sel),ax=S.planner.analystKey===S.sel?S.planner.analystExtract:null;as.textContent=ax?'Analyst: '+(ax.decision||'—')+' · '+(ax.direction||'—')+' · '+(ax.confidence!=null?Math.round(ax.confidence)+'%':'—'):'Analyst validation: not loaded';if(!t||!t.m||!t.s||!t.f){st.className='pp-status';st.textContent='Select a token with market data.';out.innerHTML='<div class="empty">Planner is waiting for a Quant signal.</div>';return;}var g=this.gate(t),cl=g.status==='ALLOW PAPER'?'ok':g.status==='WATCH'?'watch':'bad';st.className='pp-status '+cl;st.textContent=g.status+' · '+(t.symbol||'?')+' · '+(g.reasons.join(' · ')||'gates passed');var p=S.planner.plan&&S.planner.plan.token.key===S.sel?S.planner.plan:null;if(!p){out.innerHTML='<div class="mini">Capital $'+($('#ppCapital').value||'10')+' · max net loss $'+($('#ppRisk').value||'1')+' · 24H. Import Analyst JSON, then BUILD PAPER PLAN.</div>';$('#positionPlannerPanel [data-act="pp-lock"]').disabled=true;$('#positionPlannerPanel [data-act="pp-export"]').disabled=true;return;}var h='<h3>POSITION + CALCULATOR</h3><div class="pp-money"><span>Capital</span><b>$'+F.n(p.capitalUsd,2)+'</b><span>Fill</span><b>'+F.px(p.execution.fill)+'</b><span>Quantity</span><b>'+F.n(p.execution.qty,4)+'</b><span>Slippage in/out</span><b>'+F.n(p.execution.slipPct,2)+'% / '+F.n(p.execution.slipPct,2)+'%</b><span>Fees + buffer</span><b>$'+F.n(p.execution.feesUsd+p.execution.bufferUsd,2)+'</b><span>STOP</span><b class="dn">−'+F.n(p.risk.stopPct,2)+'% · '+F.px(p.risk.stopPrice)+'</b><span>Modeled net loss</span><b>−$'+F.n(p.risk.netLossUsd,2)+'</b></div><table class="pp-targets"><thead><tr><th>TP</th><th>Price</th><th>Move</th><th>Exit</th><th>Full $</th><th>Partial $</th></tr></thead><tbody>';p.targets.levels.forEach(function(x){h+='<tr><td class="up">'+x.name+'</td><td>'+F.px(x.price)+'</td><td class="up">+'+F.n(x.pct,0)+'%</td><td>'+Math.round(x.exitFrac*100)+'%</td><td class="up">+$'+F.n(x.fullUsd,2)+'</td><td class="up">+$'+F.n(x.partialUsd,2)+'</td></tr>';});h+='</tbody></table><div class="mini">Runner 20% · max 24H · quality '+p.qualityScore+'/100 · structural stop '+F.n(p.risk.structuralStopPct,1)+'%</div>';if(p.gate.reasons.length)h+='<div class="reasons">'+p.gate.reasons.map(esc).join(' · ')+'</div>';if(S.planner.latestSnapshot&&S.planner.latestSnapshot.original.positionPlan.token.key===t.key){var rr=S.planner.latestSnapshot,fu=rr.followUps||[],ok=fu.filter(function(x){return x.status==='VALIDATED';}).length,miss=fu.filter(function(x){return x.status==='NOT_VERIFIED';}).length;h+='<div class="pp-lock">LOCKED '+esc(rr.original.testId)+' · SHA-256 '+esc(rr.sha256)+' · 24H CP '+ok+'/6 verified'+(miss?' · '+miss+' missed':'')+'</div>';}out.innerHTML=h;$('#positionPlannerPanel [data-act="pp-lock"]').disabled=p.decision!=='ALLOW PAPER';$('#positionPlannerPanel [data-act="pp-export"]').disabled=false;}
 };
 
 /* =====================================================================
@@ -1741,7 +1814,7 @@ const UI = {
     $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${l}<span class="cnt" id="cnt-${k}"></span></button>`).join('');
     $('#modeBadge').className = 'mode ' + CFG.mode;
     $('#modeBadge').textContent = CFG.mode === 'sim' ? 'SIM · SYNTHETIC' : 'LIVE';
-    $('#modeBadge').title = CFG.mode === 'sim' ? 'Синтетичен пазар за тест на логиката. Нищо не се записва. Смени от CONFIG или махни ?mode=sim' : 'Реални данни от API. Всичко се пази локално в браузъра.';
+    $('#modeBadge').title = CFG.mode === 'sim' ? 'Synthetic market for logic testing. Nothing is saved. Change CONFIG or remove ?mode=sim' : 'Live API mode. Data availability is not guaranteed. Data is stored locally in the browser.';
     this.bind();
     Radar.init();
     setInterval(() => this.tick1s(), 1000);
@@ -1781,16 +1854,16 @@ const UI = {
     else el.textContent = `cycle #${S.cycles} · ${Math.round(S.lastScanMs)}ms · next ${S.nextAt ? Math.max(0, Math.ceil((S.nextAt - now) / 1000)) + 's' : '—'}`;
   },
   renderHeader() {
-    const bn = $('#storeBanner'); if (bn) { const bad = CFG.mode !== 'sim' && Store.ready && !Store.ok; bn.hidden = !bad; if (bad) bn.innerHTML = `<b>ДАННИТЕ НЕ СЕ ЗАПИСВАТ</b> (${esc(Store.lastErr)}). Натисни <button class="btn sm" data-act="backup">EXPORT BACKUP</button> преди да затвориш страницата. Детайли в таба ERRORS.`; }
+    const bn = $('#storeBanner'); if (bn) { const bad = CFG.mode !== 'sim' && Store.ready && !Store.ok; bn.hidden = !bad; if (bad) bn.innerHTML = `<b>DATA IS NOT BEING SAVED</b> (${esc(Store.lastErr)}). Click <button class="btn sm" data-act="backup">EXPORT BACKUP</button> before closing this page. See the ERRORS tab for details.`; }
     this.renderLights(); this.tick1s(); $('#pauseBtn').textContent = S.paused ? 'RESUME' : 'PAUSE'; $('#pauseBtn').classList.toggle('go', S.paused); },
   renderLights() {
     const srcs = CFG.mode === 'sim' ? [['SIM', 'SIM']] : [['DEX', 'DEX'], ['GT', 'GT'], ['CG', 'CG'], ['BE', 'BIRDEYE'], ['FOMO', 'FOMO'], ['X', 'X NEWS'], ['SAVE', 'SAVE']];
     const off = { BE: !CFG.src.birdeye || !SECRETS.birdeye, FOMO: !CFG.src.fomo || !SECRETS.fomo, X: !CFG.src.xNews || !SESSION_KEYS.xBearer };
     $('#lights').innerHTML = srcs.map(([k, l]) => {
-      if (k === 'SIM') return `<span title="Синтетични данни"><i class="light warn"></i>SIM FEED</span>`;
-      if (k === 'SAVE') { const h = !Store.ready ? 'off' : !Store.ok ? 'err' : Store.lastOk ? 'ok' : 'warn'; return `<span title="${esc(!Store.ready ? 'Записът не е активен' : Store.ok ? 'Данните се записват в ' + (Store.kind === 'idb' ? 'IndexedDB' : 'localStorage') + (Store.lastOk ? ' · ' + F.time(Store.lastOk) : '') : 'ЗАПИСЪТ НЕ РАБОТИ: ' + Store.lastErr)}"><i class="light ${h}"></i>SAVE</span>`; }
+      if (k === 'SIM') return `<span title="Synthetic data"><i class="light warn"></i>SIM FEED</span>`;
+      if (k === 'SAVE') { const h = !Store.ready ? 'off' : !Store.ok ? 'err' : Store.lastOk ? 'ok' : 'warn'; return `<span title="${esc(!Store.ready ? 'Storage is not active' : Store.ok ? 'Data is saved in ' + (Store.kind === 'idb' ? 'IndexedDB' : 'localStorage') + (Store.lastOk ? ' · ' + F.time(Store.lastOk) : '') : 'STORAGE FAILURE: ' + Store.lastErr)}"><i class="light ${h}"></i>SAVE</span>`; }
       const st = S.api[k], h = off[k] ? 'off' : API.health(k), lat = API.avgLat(k);
-      const tip = off[k] ? `${l}: изключен или няма API ключ (CONFIG)` : st ? `${l}: ${st.calls} calls · ${st.ok} ok · ${st.err} err · ${lat ? Math.round(lat) + 'ms' : '—'}${st.lastErr ? ' · last: ' + st.lastErr : ''}${Date.now() < st.backoffUntil ? ' · backoff ' + Math.ceil((st.backoffUntil - Date.now()) / 1000) + 's' : ''}` : `${l}: още няма заявки`;
+      const tip = off[k] ? `${l}: disabled or missing API key (CONFIG)` : st ? `${l}: ${st.calls} calls · ${st.ok} ok · ${st.err} err · ${lat ? Math.round(lat) + 'ms' : '—'}${st.lastErr ? ' · last: ' + st.lastErr : ''}${Date.now() < st.backoffUntil ? ' · backoff ' + Math.ceil((st.backoffUntil - Date.now()) / 1000) + 's' : ''}` : `${l}: no requests yet`;
       return `<span title="${esc(tip)}"><i class="light ${h}"></i>${l}</span>`;
     }).join('');
   },
@@ -1846,22 +1919,22 @@ const UI = {
   },
   renderTable() {
     const L = this.filtered(), col = S.sort.col, arrow = S.sort.dir > 0 ? '▲' : '▼';
-    const H = [['sym', 'TOKEN', 'l', 'Символ · верига · възраст на пула'], ['price', 'PRICE', '', ''], ['m5', '5M', '', 'Промяна 5 мин'], ['h1', '1H', '', 'Промяна 1 час'], ['vol', 'VOL 1H', '', 'Обем 1 час'], ['liq', 'LIQ', '', 'Ликвидност на пула'], ['bsr', 'B/S 5M', '', 'Buy/Sell ratio (брой сделки) 5 мин'], ['ess', 'ESS', '', 'Early Signal Score 0–100'], ['stage', 'STAGE', 'l', 'Етап на pump-а 0–5'], ['radar', 'RADAR', '', 'Radar Score = 30% ESS + 20% Pump Quality + 20% Copyability + 15% (100−Risk) + 15% Stage fit'], ['copy', 'COPY', '', 'Copyability — може ли реално да се изпълни'], ['risk', 'RISK', '', 'Token Risk (по-ниско = по-добре)'], ['entry', 'ENTRY', 'l', 'Състояние спрямо заключения план'], ['dec', 'DECISION', 'l', '']];
+    const H = [['sym', 'TOKEN', 'l', 'Symbol · chain · pool age'], ['price', 'PRICE', '', ''], ['m5', '5M', '', '5-minute change'], ['h1', '1H', '', '1-hour change'], ['vol', 'VOL 1H', '', '1-hour volume'], ['liq', 'LIQ', '', 'Pool liquidity'], ['bsr', 'B/S 5M', '', 'Buy/Sell ratio (trade count) over 5 minutes'], ['ess', 'ESS', '', 'Early Signal Score 0–100'], ['stage', 'STAGE', 'l', 'Pump stage 0–5'], ['radar', 'RADAR', '', 'Radar Score = 30% ESS + 20% Pump Quality + 20% Copyability + 15% (100−Risk) + 15% Stage fit'], ['copy', 'COPY', '', 'Copyability — estimated execution feasibility'], ['risk', 'RISK', '', 'Token Risk (lower is better)'], ['entry', 'ENTRY', 'l', 'Status relative to the locked plan'], ['dec', 'DECISION', 'l', '']];
     const head = '<thead><tr>' + H.map(([k, l, c, tip]) => `<th data-sort="${k}" class="${c} ${col === k ? 'on' : ''}" title="${esc(tip)}">${l}${col === k ? ' ' + arrow : ''}</th>`).join('') + '</tr></thead>';
     const rows = L.slice(0, 160).map(t => {
       const m = t.m, f = t.f, s = t.s, [el, ec] = ENTRY_LBL[t.entryState] || ['—', 'dim'];
-      return `<tr data-key="${esc(t.key)}"${t.key === S.sel ? ' class="sel"' : ''}><td class="l tok"><b>${tokSym(t)}</b><small>${CH[t.chain] || esc(t.chain)} · ${F.age(f.ageMin)}</small></td><td>${F.px(m.price)}</td>${pc(m.chg.m5)}${pc(m.chg.h1)}<td>${F.usd(m.vol.h1)}</td><td class="${m.liq < CFG.gates.minLiq ? 'dn' : ''}">${F.usd(m.liq)}</td><td class="${f.bsr5 >= 1.3 ? 'up' : f.bsr5 < 0.8 ? 'dn' : ''}">${F.x(f.bsr5, 1)}</td><td class="es ${sc(s.ess)}">${r0(s.ess)}</td><td class="l"><span class="stg s${t.stage}">${STAGE_SHORT[t.stage]}</span></td><td><b class="pill ${sc(s.radar)}">${r0(s.radar)}</b></td><td class="${sc(s.qsSignal)}">${r0(s.qsSignal)}</td><td class="${scInv(s.qsRisk)}">${r0(s.qsRisk)}</td><td class="l"><span class="dec ${t.modelAgreement==='STRONG'?'ALLOW':t.modelAgreement==='CONFLICT'?'REJECT':'WATCH'}">${esc(t.modelAgreement||'—')}</span></td><td class="${sc(s.copy)}">${r0(s.copy)}</td><td class="${scInv(s.risk)}">${r0(s.risk)}</td><td class="l ${ec}">${el}</td><td class="l"><span class="dec ${decClass(t.decision)}">${esc(t.decision || '—')}</span>${t.investigate ? ' <span class="dec INV" title="Radar ≥ investigate праг → за FOMO Test Agent">INV</span>' : ''}</td></tr>`;
+      return `<tr data-key="${esc(t.key)}"${t.key === S.sel ? ' class="sel"' : ''}><td class="l tok"><b>${tokSym(t)}</b><small>${CH[t.chain] || esc(t.chain)} · ${F.age(f.ageMin)}</small></td><td>${F.px(m.price)}</td>${pc(m.chg.m5)}${pc(m.chg.h1)}<td>${F.usd(m.vol.h1)}</td><td class="${m.liq < CFG.gates.minLiq ? 'dn' : ''}">${F.usd(m.liq)}</td><td class="${f.bsr5 >= 1.3 ? 'up' : f.bsr5 < 0.8 ? 'dn' : ''}">${F.x(f.bsr5, 1)}</td><td class="es ${sc(s.ess)}">${r0(s.ess)}</td><td class="l"><span class="stg s${t.stage}">${STAGE_SHORT[t.stage]}</span></td><td><b class="pill ${sc(s.radar)}">${r0(s.radar)}</b></td><td class="${sc(s.qsSignal)}">${r0(s.qsSignal)}</td><td class="${scInv(s.qsRisk)}">${r0(s.qsRisk)}</td><td class="l"><span class="dec ${t.modelAgreement==='STRONG'?'ALLOW':t.modelAgreement==='CONFLICT'?'REJECT':'WATCH'}">${esc(t.modelAgreement||'—')}</span></td><td class="${sc(s.copy)}">${r0(s.copy)}</td><td class="${scInv(s.risk)}">${r0(s.risk)}</td><td class="l ${ec}">${el}</td><td class="l"><span class="dec ${decClass(t.decision)}">${esc(t.decision || '—')}</span>${t.investigate ? ' <span class="dec INV" title="Radar ≥ investigation threshold → FOMO Test Agent">INV</span>' : ''}</td></tr>`;
     }).join('');
-    const empty = !L.length ? `<tbody><tr><td colspan="14" class="l" style="white-space:normal;padding:18px 10px;color:var(--mut)">${liveTokens().length ? 'Няма токени за този филтър.' : CFG.mode === 'live' ? 'Чакам данни от API… първият цикъл отнема 5–20 сек. Ако светлините горе са червени — виж таба ERRORS (мрежа/CORS). За тест на логиката отвори с <b>?mode=sim</b>.' : 'SIM загрява…'}</td></tr></tbody>` : '';
+    const empty = !L.length ? `<tbody><tr><td colspan="14" class="l" style="white-space:normal;padding:18px 10px;color:var(--mut)">${liveTokens().length ? 'No tokens match this filter.' : CFG.mode === 'live' ? 'Waiting for API data… the first cycle takes 5–20 seconds. If the indicators above are red, check ERRORS (network/CORS). For logic testing, open with <b>?mode=sim</b>.' : 'SIM warming up…'}</td></tr></tbody>` : '';
     $('#sig').innerHTML = head + (empty || '<tbody>' + rows + '</tbody>');
     $('#sigInfo').textContent = `${L.length} shown · sort ${col}`;
   },
   renderFunnel(all) {
     const n = [0, 0, 0, 0, 0, 0], a = [0, 0, 0, 0, 0, 0]; for (const t of all) { n[t.stage]++; if (t.decision === 'ALLOW PAPER') a[t.stage]++; }
     const mx = Math.max(1, ...n);
-    const rows = STAGES.map((s, i) => `<span class="s${i}">${i} ${s}</span><div class="b" title="${n[i]} токена · ${a[i]} ALLOW PAPER"><i style="width:${n[i] / mx * 100}%;background:${STAGE_COLOR[i]};opacity:.35"></i><em style="width:${a[i] / mx * 100}%"></em></div><span style="text-align:right">${n[i]}</span>`).join('');
+    const rows = STAGES.map((s, i) => `<span class="s${i}">${i} ${s}</span><div class="b" title="${n[i]} tokens · ${a[i]} ALLOW PAPER"><i style="width:${n[i] / mx * 100}%;background:${STAGE_COLOR[i]};opacity:.35"></i><em style="width:${a[i] / mx * 100}%"></em></div><span style="text-align:right">${n[i]}</span>`).join('');
     const planned = all.filter(t => t.plan).length, allow = all.filter(t => t.decision === 'ALLOW PAPER').length;
-    $('#funnel').innerHTML = rows + `<span class="mini" style="grid-column:1/-1;margin-top:6px">PIPELINE: seen ${S.tokens.size} → data ${all.length} → plan ${planned} → allow ${allow} → open ${S.paper.open.length}. Радарът предпочита етапи 1–2; 4–5 = NO CHASE.</span>`;
+    $('#funnel').innerHTML = rows + `<span class="mini" style="grid-column:1/-1;margin-top:6px">PIPELINE: seen ${S.tokens.size} → data ${all.length} → plan ${planned} → allow ${allow} → open ${S.paper.open.length}. Radar favors stages 1–2; 4–5 = NO CHASE.</span>`;
   },
   renderHist(all) {
     const b = new Array(20).fill(0); for (const t of all) b[Math.min(19, Math.floor(t.s.radar / 5))]++;
@@ -1901,15 +1974,15 @@ const UI = {
     }
   },
   renderTape() {
-    $('#tape').innerHTML = S.events.slice(0, 90).map(e => `<div data-key="${esc(e.key || '')}"><time>${F.time(e.ts)}</time><b class="${e.c}">${esc(e.kind)}</b><span>${esc(e.text)}</span></div>`).join('') || '<p class="empty">Още няма събития.</p>';
+    $('#tape').innerHTML = S.events.slice(0, 90).map(e => `<div data-key="${esc(e.key || '')}"><time>${F.time(e.ts)}</time><b class="${e.c}">${esc(e.kind)}</b><span>${esc(e.text)}</span></div>`).join('') || '<p class="empty">No events yet.</p>';
     $('#tapeInfo').textContent = S.events.length + ' events';
   },
 
   /* ---------- SNAPSHOT ---------- */
   renderSnap() {
     const box = $('#snap'), info = $('#snapInfo'), t = S.sel && S.tokens.get(S.sel);
-    if (!t) { box.innerHTML = '<div class="empty">Избери токен от таблицата, радара или event tape.</div>'; info.textContent = ''; return; }
-    if (!t.m || !t.s || !t.f) { box.innerHTML = `<div class="empty">${tokSym(t)} — чакам пазарни данни…</div>`; info.textContent = t.chain; return; }
+    if (!t) { box.innerHTML = '<div class="empty">Select a token from the table, radar or event tape.</div>'; info.textContent = ''; return; }
+    if (!t.m || !t.s || !t.f) { box.innerHTML = `<div class="empty">${tokSym(t)} — waiting for market data…</div>`; info.textContent = t.chain; return; }
     const now = Clock.now(), m = t.m, f = t.f, s = t.s, G = CFG.gates, PP = CFG.paper;
     let P = t.plan, preview = false; if (!P && t.stage <= 3) { try { P = makePlan(t, now); preview = true; } catch (e) { P = null; } }
     const pos = S.paper.open.find(p => p.key === t.key);
@@ -1983,7 +2056,7 @@ const UI = {
         <li><b>HARD SL</b> ${F.px(P.sl)} (−${F.n(P.slPct, 1)}%)</li>
         <li><b>TIME STOP</b> ако за ${PP.timeStopMin} мин няма TP1 и печалбата е &lt; ${PP.timeStopR}R (${F.px(P.mid + PP.timeStopR * R)})</li>
         <li><b>LIQUIDITY STOP</b> ликвидност −${PP.liqStopPct}% от входа → изход (${F.usd(m.liq * (1 - PP.liqStopPct / 100))})</li>
-        <li><b>TRAILING след TP1</b> затваря ${Math.round(PP.tpFrac[0] * 100)}% на TP1 и SL → break-even; на TP2 още ${Math.round(PP.tpFrac[1] * 100)}% и SL → TP1; остатъкът до TP3</li>
+        <li><b>TRAILING after TP1</b> затваря ${Math.round(PP.tpFrac[0] * 100)}% на TP1 и SL → break-even; на TP2 още ${Math.round(PP.tpFrac[1] * 100)}% и SL → TP1; остатъкът до TP3</li>
         <li><b>MAX HOLD</b> ${PP.maxHoldMin} мин</li></ul>
         <h3 style="margin-top:8px">INVALIDATION</h3><ul class="ul">
         <li>Liquidity &lt; <b>${F.usd(P.liqInvalid)}</b> (−35% от ${F.usd(P.liqAt)}) → plan INVALID</li>
@@ -1995,7 +2068,7 @@ const UI = {
     // actions
     const links = sim ? '<span class="mini">SIM токен — няма външни линкове</span>' : `<a href="${esc(dexUrl(t))}" target="_blank" rel="noopener">DEXSCREENER ↗</a><a href="https://birdeye.so/token/${esc(t.address)}?chain=${esc(t.chain)}" target="_blank" rel="noopener">BIRDEYE ↗</a>${EXPLORER[t.chain] ? `<a href="${esc(EXPLORER[t.chain](t.address))}" target="_blank" rel="noopener">EXPLORER ↗</a>` : ''}<a href="https://x.com/search?q=${encodeURIComponent((t.symbol||'')+' '+(t.name||''))}&src=typed_query&f=live" target="_blank" rel="noopener">X LIVE ↗</a>`;
     const inRs = S.research.some(r => r.key === t.key);
-    H.push(`<div class="sect"><div class="btns"><button class="btn go" data-act="paper" ${pos ? 'disabled title="Вече има отворена позиция"' : ''}>PAPER $${PP.size}</button><button class="btn" data-act="rs-save">${inRs ? '★ IN RESEARCH' : 'SAVE RESEARCH'}</button><button class="btn vi" data-act="investigate" title="Записва в research и сваля handoff JSON (и го копира) за FOMO Test Agent">INVESTIGATE → FOMO AGENT</button><button class="btn" data-act="copy-ca">COPY CA</button></div><div class="links">${links}</div></div>`);
+    H.push(`<div class="sect"><div class="btns"><button class="btn go" data-act="paper" ${pos ? 'disabled title="A position is already open"' : ''}>PAPER $${PP.size}</button><button class="btn" data-act="rs-save">${inRs ? '★ IN RESEARCH' : 'SAVE RESEARCH'}</button><button class="btn vi" data-act="investigate" title="Записва в research и сваля handoff JSON (и го копира) за FOMO Test Agent">INVESTIGATE → FOMO AGENT</button><button class="btn" data-act="copy-ca">COPY CA</button></div><div class="links">${links}</div></div>`);
     box.innerHTML = H.join('');
     this.drawSnapChart(t, P, pos, preview);
   },
@@ -2043,12 +2116,12 @@ const UI = {
 /* =====================================================================
    UI — ENTRY LIMITS · TP/SL · MISSED · RESULTS · ESDB
    ===================================================================== */
-const tbl = (cols, rows, empty) => `<table class="t"><thead><tr>${cols.map(c => `<th class="${c[1] || ''}" title="${esc(c[2] || '')}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${cols.length}" class="l" style="padding:16px 10px;color:var(--mut);white-space:normal">${empty || 'Няма данни.'}</td></tr>`}</tbody></table>`;
+const tbl = (cols, rows, empty) => `<table class="t"><thead><tr>${cols.map(c => `<th class="${c[1] || ''}" title="${esc(c[2] || '')}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${cols.length}" class="l" style="padding:16px 10px;color:var(--mut);white-space:normal">${empty || 'No data.'}</td></tr>`}</tbody></table>`;
 const statGrid = items => `<div class="stats">${items.map(([v, l, c]) => `<div><b class="${c || ''}">${v}</b><span>${l}</span></div>`).join('')}</div>`;
 const panel = (title, right, body) => `<div class="panel"><div class="ph"><i>◆</i> ${title}<span class="r">${right || ''}</span></div>${body}</div>`;
 function groupTable(title, groups) {
   const rows = groups.map(g => `<tr><td class="l">${esc(g.k)}</td><td>${g.n}</td><td class="${g.win >= 50 ? 'up' : 'amb'}">${F.n(g.win, 0)}%</td><td class="${cls(g.avgR)}">${F.r(g.avgR)}</td><td class="${cls(g.sumR)}">${F.r(g.sumR)}</td><td class="${cls(g.pnl)}">$${F.n(g.pnl, 2)}</td></tr>`);
-  return panel(title, '', `<div class="scroll">${tbl([[title.split(' ').pop(), 'l'], ['N'], ['WIN'], ['AVG R'], ['SUM R'], ['PnL']], rows, 'Няма сделки.')}</div>`);
+  return panel(title, '', `<div class="scroll">${tbl([[title.split(' ').pop(), 'l'], ['N'], ['WIN'], ['AVG R'], ['SUM R'], ['PnL']], rows, 'No trades.')}</div>`);
 }
 
 Object.assign(UI, {
@@ -2075,7 +2148,7 @@ Object.assign(UI, {
       const real = p.exits.reduce((a, e) => a + e.frac * (e.px / p.entry - 1), 0), unreal = p.left * (p.last / p.entry - 1), pnl = (real + unreal) * 100;
       const rNow = (p.last - p.entry) / p.R, held = (now - p.openedAt) / 60000, t = S.tokens.get(p.key), liqNow = t?.m?.liq;
       const ts = !p.tpHit[0] ? (held < p.rules.timeStopMin ? `in ${F.dur((p.rules.timeStopMin - held) * 60000)} if &lt;${p.rules.timeStopR}R` : 'armed') : 'off (TP1)';
-      return `<tr data-key="${esc(p.key)}" data-go="1"><td class="l tok"><b>${esc(p.symbol)}</b><small>${p.how}</small></td><td>${F.time(p.openedAt)}</td><td>${F.px(p.entry)}</td><td>${F.px(p.last)}</td><td class="${cls(pnl)}">${F.pct(pnl)}</td><td class="${cls(rNow)}">${F.r(rNow)}</td><td class="dn">${F.px(eff)} <small class="mut">${lbl}</small></td>${p.plan.tp.map((v, i) => `<td class="${p.tpHit[i] ? 'up' : ''}">${p.tpHit[i] ? '✓ ' : ''}${F.px(v)}</td>`).join('')}<td>${Math.round(p.left * 100)}%</td><td class="up">${F.pct(p.mfe)}</td><td class="dn">${F.pct(p.mae)}</td><td>${F.dur(now - p.openedAt)}</td><td class="l mini">${ts}</td><td class="${liqNow && liqNow < p.liqAtEntry * (1 - p.rules.liqStopPct / 200) ? 'amb' : ''}">${liqNow ? F.pct((liqNow / p.liqAtEntry - 1) * 100) : '—'}</td><td class="l ${ok ? 'up' : 'dn'}" title="Hash на entry+SL+TP+rules при входа">${ok ? '✓ ' + p.lock : '✗ TAMPERED'}</td><td><button class="btn sm bad" data-act="close-pos" data-id="${p.id}">CLOSE</button></td></tr>`;
+      return `<tr data-key="${esc(p.key)}" data-go="1"><td class="l tok"><b>${esc(p.symbol)}</b><small>${p.how}</small></td><td>${F.time(p.openedAt)}</td><td>${F.px(p.entry)}</td><td>${F.px(p.last)}</td><td class="${cls(pnl)}">${F.pct(pnl)}</td><td class="${cls(rNow)}">${F.r(rNow)}</td><td class="dn">${F.px(eff)} <small class="mut">${lbl}</small></td>${p.plan.tp.map((v, i) => `<td class="${p.tpHit[i] ? 'up' : ''}">${p.tpHit[i] ? '✓ ' : ''}${F.px(v)}</td>`).join('')}<td>${Math.round(p.left * 100)}%</td><td class="up">${F.pct(p.mfe)}</td><td class="dn">${F.pct(p.mae)}</td><td>${F.dur(now - p.openedAt)}</td><td class="l mini">${ts}</td><td class="${liqNow && liqNow < p.liqAtEntry * (1 - p.rules.liqStopPct / 200) ? 'amb' : ''}">${liqNow ? F.pct((liqNow / p.liqAtEntry - 1) * 100) : '—'}</td><td class="l ${ok ? 'up' : 'dn'}" title="Hash of entry+SL+TP+rules at entry">${ok ? '✓ ' + p.lock : '✗ TAMPERED'}</td><td><button class="btn sm bad" data-act="close-pos" data-id="${p.id}">CLOSE</button></td></tr>`;
     });
     const exits = [];
     for (const p of [...S.paper.open, ...S.paper.closed.slice(0, 60)]) for (const e of p.exits) exits.push([p, e]);
@@ -2084,15 +2157,15 @@ Object.assign(UI, {
     const PP = CFG.paper;
     $('#tpsl').innerHTML = panel('OPEN PAPER POSITIONS', `${S.paper.open.length}/${PP.maxOpen} · AUTO ${PP.auto ? 'ON' : 'OFF'}`,
       `<div class="tabnote">TP/SL са <b>заключени в snapshot-а при входа</b> (FOMO PAPER 50 правило) — LOCK hash-ът се проверява при всяко рендериране; ✗ означава, че някой е пипал нивата. Единственото движение на SL е предварително зададеното правило: TP1 → SL = break-even, TP2 → SL = TP1. Изпълнението е по polling (интервалът на цикъла), с модел на slippage за $${PP.size}.</div><div class="scroll">`
-      + tbl([['TOKEN', 'l'], ['OPENED'], ['ENTRY'], ['NOW'], ['P&L'], ['R NOW'], ['STOP'], ['TP1'], ['TP2'], ['TP3'], ['LEFT'], ['MFE'], ['MAE'], ['HELD'], ['TIME STOP', 'l'], ['LIQ Δ'], ['LOCK', 'l'], ['']], rows, 'Няма отворени paper позиции. AUTO влиза, когато решението е ALLOW PAPER и цената е в entry зоната.') + '</div>')
-      + `<div class="cols2" style="margin-top:10px">` + panel('PROTECTIONS · ACTIVE RULES', 'нови позиции взимат тези стойности', `<div class="pb"><ul class="ul">
+      + tbl([['TOKEN', 'l'], ['OPENED'], ['ENTRY'], ['NOW'], ['P&L'], ['R NOW'], ['STOP'], ['TP1'], ['TP2'], ['TP3'], ['LEFT'], ['MFE'], ['MAE'], ['HELD'], ['TIME STOP', 'l'], ['LIQ Δ'], ['LOCK', 'l'], ['']], rows, 'No open paper positions. AUTO enters when the decision is ALLOW PAPER and price is in the entry zone.') + '</div>')
+      + `<div class="cols2" style="margin-top:10px">` + panel('PROTECTIONS · ACTIVE RULES', 'new positions use these values', `<div class="pb"><ul class="ul">
         <li><b>HARD SL</b> — ${CFG.plan.slMult}× vol unit, граници ${CFG.plan.slMin}–${CFG.plan.slMax}%.</li>
         <li><b>TIME STOP</b> — ${PP.timeStopMin} мин без TP1 и под ${PP.timeStopR}R → изход.</li>
         <li><b>LIQUIDITY STOP</b> — ликвидност −${PP.liqStopPct}% от входа → изход (с двоен slippage).</li>
-        <li><b>TRAILING след TP1</b> — частични изходи ${PP.tpFrac.map(f => Math.round(f * 100) + '%').join(' / ')} на TP1 / TP2 / TP3; SL → BE след TP1, SL → TP1 след TP2.</li>
+        <li><b>TRAILING after TP1</b> — частични изходи ${PP.tpFrac.map(f => Math.round(f * 100) + '%').join(' / ')} на TP1 / TP2 / TP3; SL → BE след TP1, SL → TP1 след TP2.</li>
         <li><b>MAX HOLD</b> — ${PP.maxHoldMin} мин.</li>
         <li>Fee ${PP.feePct}% на страна · slippage модел: size / (liq/2 + size).</li></ul></div>`)
-      + panel('RECENT EXITS', 'частични и пълни', `<div class="scroll" style="max-height:320px">${tbl([['TIME'], ['TOKEN', 'l'], ['REASON', 'l'], ['SIZE'], ['PRICE'], ['VS ENTRY']], erows, 'Още няма изходи.')}</div>`) + '</div>';
+      + panel('RECENT EXITS', 'partial and full', `<div class="scroll" style="max-height:320px">${tbl([['TIME'], ['TOKEN', 'l'], ['REASON', 'l'], ['SIZE'], ['PRICE'], ['VS ENTRY']], erows, 'No exits yet.')}</div>`) + '</div>';
   },
   renderMissed() {
     const all = S.missed, done = all.filter(r => r.done && r.verdict && r.verdict !== 'NO DATA');
@@ -2111,14 +2184,14 @@ Object.assign(UI, {
     const st = paperStats(list), auto = all.filter(p => p.how === 'auto').length, tgt = CFG.paper.target;
     const rows = list.slice(0, 300).map(p => `<tr data-key="${esc(p.key)}" data-go="1"><td>${F.dt(p.closedAt)}</td><td class="l tok"><b>${esc(p.symbol)}</b><small>${p.how}</small></td><td class="l"><span class="stg s${p.snap.stage}">${STAGE_SHORT[p.snap.stage]}</span></td><td>${r0(p.snap.radar)}</td><td class="l"><span class="edge ${p.snap.edge}">${p.snap.edge}</span></td><td>${F.px(p.entry)}</td><td>${F.n(p.slipIn, 2)}%</td><td class="l ${/TP/.test(p.exitReason) ? 'up' : /MANUAL/.test(p.exitReason) ? 'cy' : 'dn'}">${esc(p.exitReason)}</td><td>${p.tpHit.map((h, i) => h ? 'TP' + (i + 1) : '').filter(Boolean).join(' ') || '—'}</td><td class="${cls(p.rMult)}">${F.r(p.rMult)}</td><td class="${cls(p.pnlPct)}">${F.pct(p.pnlPct)}</td><td class="${cls(p.pnlUsd)}">$${F.n(p.pnlUsd, 2)}</td><td class="up">${F.pct(p.mfe)}</td><td class="dn">${F.pct(p.mae)}</td><td>${F.dur(p.holdMin * 60000)}</td><td class="l ${Paper.verify(p) ? 'up' : 'dn'}">${Paper.verify(p) ? '✓' : '✗'} ${p.lock}</td></tr>`);
     const rb = p => p.snap.radar >= 80 ? 'radar 80+' : p.snap.radar >= 70 ? 'radar 70–80' : 'radar <70';
-    $('#results').innerHTML = panel(`PAPER RESULTS · FOMO PAPER ${auto}/${tgt}`, 'само затворени сделки',
+    $('#results').innerHTML = panel(`PAPER RESULTS · FOMO PAPER ${auto}/${tgt}`, 'closed trades only',
       `<div class="toolbar">${[['auto', 'AUTO (rule-based)'], ['manual', 'MANUAL'], ['all', 'ALL']].map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="res-filter" data-v="${k}">${l}</button>`).join('')}<span class="spacer"></span><button class="btn sm" data-act="paper-csv">EXPORT CSV</button><button class="btn sm" data-act="backup">EXPORT BACKUP JSON</button></div>
        <div class="pb"><div class="mini">FOMO PAPER ${tgt}: честната извадка са само <b class="vi">AUTO</b> сделките — влизат по правило, TP/SL заключени при входа. Ръчните се мерят отделно.</div><div class="prog"><i style="width:${Math.min(100, auto / tgt * 100)}%"></i></div><div class="mini">${auto}/${tgt} · ${auto >= tgt ? 'извадката е пълна — време за ревю на правилата' : 'още ' + (tgt - auto) + ' до пълна извадка'}${auto < 20 ? ' · под 20 сделки статистиката е шум' : ''}</div></div>`
       + statGrid([[st.n || 0, 'TRADES'], [st.n ? F.n(st.win, 0) + '%' : '—', 'WIN RATE', st.n ? (st.win >= 50 ? 'up' : 'amb') : ''], [st.n ? F.r(st.avgR) : '—', 'EXPECTANCY (avg R)', cls(st.avgR)], [st.n ? F.r(st.sumR) : '—', 'TOTAL R', cls(st.sumR)], [st.n ? '$' + F.n(st.pnl, 2) : '—', 'NET PnL', cls(st.pnl)], [st.pf != null ? F.n(st.pf, 2) : '—', 'PROFIT FACTOR'], [st.n ? F.r(st.mdd) : '—', 'MAX DD (R)', 'dn'], [st.n ? F.dur(st.hold * 60000) : '—', 'AVG HOLD'], [st.n ? F.pct(st.mfe) : '—', 'AVG MFE', 'up'], [st.n ? F.pct(st.mae) : '—', 'AVG MAE', 'dn'], [st.n ? F.r(st.best) : '—', 'BEST', 'up'], [st.n ? F.r(st.worst) : '—', 'WORST', 'dn']])
       + `<div class="pb"><canvas class="chart" id="equity"></canvas></div>`)
       + `<div class="cols3" style="margin-top:10px">${groupTable('BY EXIT', groupStats(list, p => p.exitReason))}${groupTable('BY STAGE', groupStats(list, p => STAGES[p.snap.stage]))}${groupTable('BY EDGE', groupStats(list, p => p.snap.edge))}</div>`
       + `<div class="cols3" style="margin-top:10px">${groupTable('BY RADAR', groupStats(list, rb))}${groupTable('BY ENTRY STATE', groupStats(list, p => p.snap.entryState || '—'))}${groupTable('BY HOW', groupStats(all, p => p.how))}</div>`
-      + `<div class="gap"></div>` + panel('CLOSED TRADES', `${list.length}`, `<div class="scroll" style="max-height:560px">${tbl([['CLOSED'], ['TOKEN', 'l'], ['STAGE', 'l'], ['RADAR'], ['EDGE', 'l'], ['ENTRY'], ['SLIP'], ['EXIT', 'l'], ['TPs'], ['R'], ['P&L %'], ['P&L $'], ['MFE'], ['MAE'], ['HOLD'], ['LOCK', 'l']], rows, 'Още няма затворени сделки.')}</div>`);
+      + `<div class="gap"></div>` + panel('CLOSED TRADES', `${list.length}`, `<div class="scroll" style="max-height:560px">${tbl([['CLOSED'], ['TOKEN', 'l'], ['STAGE', 'l'], ['RADAR'], ['EDGE', 'l'], ['ENTRY'], ['SLIP'], ['EXIT', 'l'], ['TPs'], ['R'], ['P&L %'], ['P&L $'], ['MFE'], ['MAE'], ['HOLD'], ['LOCK', 'l']], rows, 'No closed trades yet.')}</div>`);
     this.drawEquity($('#equity'), st.curve || []);
   },
   renderEsdb() {
@@ -2142,44 +2215,44 @@ Object.assign(UI, {
    ===================================================================== */
 const RS_STATUS = ['WATCH', 'INVESTIGATING', 'CONFIRMED', 'REJECTED', 'ARCHIVED'];
 const CFG_SCHEMA = [
-  ['ОБЩИ', [
-    ['mode', 'Режим', 'sel', ['live', 'sim'], 'LIVE = реални API · SIM = синтетичен пазар само за тест на логиката (не се записва)'],
-    ['chains', 'Вериги', 'chains', null, 'Discovery само по избраните вериги'],
-    ['refreshSec', 'Цикъл LIVE (сек)', 'num', [8, 600], 'Под 15 сек рискуваш 429 от GeckoTerminal'],
-    ['sim.tickMs', 'SIM стъпка (ms)', 'num', [100, 10000], '1 стъпка = 30 сек пазарно време']
+  ['GENERAL', [
+    ['mode', 'Mode', 'sel', ['live', 'sim'], 'LIVE = real APIs · SIM = synthetic market for logic testing only (not saved)'],
+    ['chains', 'Chains', 'chains', null, 'Discovery on selected chains only'],
+    ['refreshSec', 'LIVE cycle (sec)', 'num', [8, 600], 'Below 15 seconds, GeckoTerminal may return HTTP 429'],
+    ['sim.tickMs', 'SIM step (ms)', 'num', [100, 10000], '1 step = 30 seconds of market time']
   ]],
-  ['ИЗТОЧНИЦИ', [
+  ['SOURCES', [
     ['src.dexProfiles', 'DEX: latest token profiles', 'bool'], ['src.dexBoosts', 'DEX: latest boosts', 'bool'], ['src.dexTop', 'DEX: top boosts', 'bool'], ['src.dexCto', 'DEX: community takeovers', 'bool'],
     ['src.gtNew', 'GeckoTerminal: new pools', 'bool'], ['src.gtTrending', 'GeckoTerminal: trending pools', 'bool'], ['src.gtEnrich', 'GeckoTerminal: unique buyers/sellers (top 30)', 'bool'],
-    ['src.cgTrending', 'CoinGecko: trending', 'bool', null, 'Само съвпадение по символ — слаб сигнал'],
-    ['src.birdeye', 'Birdeye (ключ)', 'bool', null, 'new listings, trending, token security'], ['@birdeye', 'Birdeye API key', 'pass', null, 'Пази се само в този браузър, не влиза в експортите'],
-    ['be.base', 'Birdeye base URL', 'text', null, 'Или адреса на твоя proxy (…/birdeye)'],
-    ['src.fomo', 'FOMO API (ключ)', 'bool', null, 'Неофициален FOMO API — може да изисква proxy заради CORS'], ['@fomo', 'FOMO API key', 'pass', null, 'Не го качвай в публично репо'],
-    ['src.xNews', 'X News API', 'bool', null, 'Breaking news evidence; не е директен trading signal'], ['@xBearer', 'X Bearer token (SESSION ONLY)', 'pass', null, 'Не се записва в localStorage и не влиза в export'], ['x.base','X API base URL','text',null,'https://api.x.com или твой proxy'], ['x.maxResults','X news max results','num',[1,100]], ['x.maxAgeHours','X news max age (h)','num',[1,720]],
-    ['src.gemini', 'Gemini Analyst', 'bool', null, 'Optional analysis layer'], ['@gemini', 'Gemini API key (SESSION ONLY)', 'pass', null, 'Не се записва; за public deployment използвай backend proxy'], ['gemini.model','Gemini model','text'],
-    ['fomo.base', 'FOMO API base URL', 'text', null, 'Или адреса на твоя proxy (Cloudflare Worker)'], ['fomo.window', 'Leaderboard прозорец', 'sel', ['24h', '7d', '30d', 'all']],
-    ['fomo.topTraders', 'Top трейдъри от leaderboard', 'num', [0, 50]], ['fomo.perCycle', 'Трейдъри на цикъл', 'num', [1, 10], 'Колко swap истории се дърпат на цикъл (rate limit)'],
-    ['fomo.handles', 'Следени handles', 'text', null, 'Разделени със запетая, напр. @trader1, trader2']
+    ['src.cgTrending', 'CoinGecko: trending', 'bool', null, 'Symbol match only — weak signal'],
+    ['src.birdeye', 'Birdeye (key)', 'bool', null, 'new listings, trending, token security'], ['@birdeye', 'Birdeye API key', 'pass', null, 'Stored only in this browser; excluded from exports'],
+    ['be.base', 'Birdeye base URL', 'text', null, 'Or your proxy URL (…/birdeye)'],
+    ['src.fomo', 'FOMO API (key)', 'bool', null, 'Unofficial FOMO API — may require a proxy due to CORS'], ['@fomo', 'FOMO API key', 'pass', null, 'Do not upload to a public repository'],
+    ['src.xNews', 'X News API', 'bool', null, 'Breaking news evidence; not a direct trading signal'], ['@xBearer', 'X Bearer token (SESSION ONLY)', 'pass', null, 'Not stored in localStorage or included in exports'], ['x.base','X API base URL','text',null,'https://api.x.com or your proxy'], ['x.maxResults','X news max results','num',[1,100]], ['x.maxAgeHours','X news max age (h)','num',[1,720]],
+    ['src.gemini', 'Gemini Analyst', 'bool', null, 'Optional analysis layer'], ['@gemini', 'Gemini API key (SESSION ONLY)', 'pass', null, 'Not stored; use a backend proxy for public deployment'], ['gemini.model','Gemini model','text'],
+    ['fomo.base', 'FOMO API base URL', 'text', null, 'Or your proxy URL (Cloudflare Worker)'], ['fomo.window', 'Leaderboard window', 'sel', ['24h', '7d', '30d', 'all']],
+    ['fomo.topTraders', 'Top leaderboard traders', 'num', [0, 50]], ['fomo.perCycle', 'Traders per cycle', 'num', [1, 10], 'Swap histories fetched per cycle (rate limit)'],
+    ['fomo.handles', 'Tracked handles', 'text', null, 'Comma-separated, e.g. @trader1, trader2']
   ]],
-  ['DISCOVERY', [['filters.minLiqDiscovery', 'Мин. ликвидност за discovery ($)', 'num', [0, 1e8]], ['filters.maxAgeH', 'Макс. възраст на пула (ч)', 'num', [1, 10000], 'По-стари → REJECT и не влизат в ESDB'], ['filters.universeCap', 'Макс. токени в universe', 'num', [20, 600]]]],
-  ['GATES / РЕШЕНИЯ', [
-    ['gates.minLiq', 'Мин. ликвидност за изпълнение ($)', 'num', [0, 1e8]], ['gates.minAgeMin', 'Мин. възраст (мин)', 'num', [0, 1440]], ['gates.maxMc', 'Макс. market cap ($)', 'num', [0, 1e12], 'Над това е голям/стар токен, не ранен pump → REJECT. 0 = без лимит'], ['gates.maxTokenRisk', 'Макс. Token Risk', 'num', [0, 100]], ['gates.maxSlipRisk', 'Макс. Slippage Risk', 'num', [0, 100]],
-    ['gates.qualify', 'Radar праг за план (QUALIFY)', 'num', [0, 100]], ['gates.paper', 'Radar праг за ALLOW PAPER', 'num', [0, 100]], ['gates.investigate', 'Radar праг за INVESTIGATE', 'num', [0, 100]], ['gates.minCopy', 'Мин. Copyability', 'num', [0, 100]], ['gates.minPump', 'Мин. Pump Signal за ALLOW', 'num', [0, 100], 'Без реален pump няма ALLOW, колкото и изпълним да е токенът'], ['gates.minEss', 'Мин. Early Signal Score за план / ALLOW', 'num', [0, 100]],
-    ['gates.allowStage3', 'Позволи paper в BREAKOUT', 'bool', null, 'По подразбиране само EARLY / DEVELOPING']
+  ['DISCOVERY', [['filters.minLiqDiscovery', 'Min. discovery liquidity ($)', 'num', [0, 1e8]], ['filters.maxAgeH', 'Max. pool age (h)', 'num', [1, 10000], 'Older pools → REJECT and excluded from ESDB'], ['filters.universeCap', 'Max. tokens in universe', 'num', [20, 600]]]],
+  ['GATES / DECISIONS', [
+    ['gates.minLiq', 'Min. execution liquidity ($)', 'num', [0, 1e8]], ['gates.minAgeMin', 'Min. age (min)', 'num', [0, 1440]], ['gates.maxMc', 'Max. market cap ($)', 'num', [0, 1e12], 'Above this limit: large/old token, not an early pump → REJECT. 0 = no limit'], ['gates.maxTokenRisk', 'Max. Token Risk', 'num', [0, 100]], ['gates.maxSlipRisk', 'Max. Slippage Risk', 'num', [0, 100]],
+    ['gates.qualify', 'Radar threshold for plan (QUALIFY)', 'num', [0, 100]], ['gates.paper', 'Radar threshold for ALLOW PAPER', 'num', [0, 100]], ['gates.investigate', 'Radar threshold for INVESTIGATE', 'num', [0, 100]], ['gates.minCopy', 'Min. Copyability', 'num', [0, 100]], ['gates.minPump', 'Min. Pump Signal for ALLOW', 'num', [0, 100], 'No ALLOW without a real pump, regardless of token executability'], ['gates.minEss', 'Min. Early Signal Score for plan / ALLOW', 'num', [0, 100]],
+    ['gates.allowStage3', 'Allow paper in BREAKOUT', 'bool', null, 'Default: EARLY / DEVELOPING only']
   ]],
   ['ENTRY / TP / SL', [
-    ['plan.zoneTop', 'Зона горе (× vol unit)', 'num', [0, 5]], ['plan.zoneBottom', 'Зона долу (× vol unit)', 'num', [0, 10]], ['plan.chase', 'Chase лимит (× vol unit над p0)', 'num', [0, 10]],
-    ['plan.slMult', 'SL (× vol unit)', 'num', [0.2, 10]], ['plan.slMin', 'SL мин %', 'num', [0.5, 90]], ['plan.slMax', 'SL макс %', 'num', [1, 95]],
-    ['plan.tpR', 'TP1/TP2/TP3 в R', 'list', 3, 'напр. 1.5, 3, 5'], ['plan.ttlMin', 'Валидност на плана (мин)', 'num', [1, 1440]], ['plan.volMin', 'Vol unit мин %', 'num', [0.1, 50]], ['plan.volMax', 'Vol unit макс %', 'num', [0.5, 100]], ['plan.cooldownMin', 'Cooldown след изтекъл план (мин)', 'num', [0, 240]]
+    ['plan.zoneTop', 'Upper zone (× vol unit)', 'num', [0, 5]], ['plan.zoneBottom', 'Lower zone (× vol unit)', 'num', [0, 10]], ['plan.chase', 'Chase limit (× vol unit above p0)', 'num', [0, 10]],
+    ['plan.slMult', 'SL (× vol unit)', 'num', [0.2, 10]], ['plan.slMin', 'SL min %', 'num', [0.5, 90]], ['plan.slMax', 'SL max %', 'num', [1, 95]],
+    ['plan.tpR', 'TP1/TP2/TP3 in R', 'list', 3, 'e.g. 1.5, 3, 5'], ['plan.ttlMin', 'Plan validity (min)', 'num', [1, 1440]], ['plan.volMin', 'Vol unit min %', 'num', [0.1, 50]], ['plan.volMax', 'Vol unit max %', 'num', [0.5, 100]], ['plan.cooldownMin', 'Cooldown after expired plan (min)', 'num', [0, 240]]
   ]],
   ['PAPER ENGINE', [
-    ['paper.auto', 'AUTO paper при ALLOW + IN ZONE', 'bool'], ['paper.size', 'Размер ($)', 'num', [1, 100000]], ['paper.refSize', 'Референтен размер за slippage risk ($)', 'num', [1, 1e7]], ['paper.feePct', 'Fee % на страна', 'num', [0, 5]],
-    ['paper.maxOpen', 'Макс. отворени', 'num', [1, 50]], ['paper.tpFrac', 'Частични изходи TP1/TP2/TP3', 'list', 3, 'дялове, сбор 1.0 — напр. 0.4, 0.3, 0.3'],
-    ['paper.timeStopMin', 'Time stop (мин)', 'num', [1, 1440]], ['paper.timeStopR', 'Time stop праг (R)', 'num', [-5, 5]], ['paper.liqStopPct', 'Liquidity stop (−%)', 'num', [1, 90]], ['paper.maxHoldMin', 'Max hold (мин)', 'num', [5, 10080]], ['paper.target', 'FOMO PAPER цел (сделки)', 'num', [5, 1000]]
+    ['paper.auto', 'AUTO paper on ALLOW + IN ZONE', 'bool'], ['paper.size', 'Size ($)', 'num', [1, 100000]], ['paper.refSize', 'Reference size for slippage risk ($)', 'num', [1, 1e7]], ['paper.feePct', 'Fee % per side', 'num', [0, 5]],
+    ['paper.maxOpen', 'Max. open positions', 'num', [1, 50]], ['paper.tpFrac', 'Partial exits TP1/TP2/TP3', 'list', 3, 'fractions totaling 1.0 — e.g. 0.4, 0.3, 0.3'],
+    ['paper.timeStopMin', 'Time stop (min)', 'num', [1, 1440]], ['paper.timeStopR', 'Time stop threshold (R)', 'num', [-5, 5]], ['paper.liqStopPct', 'Liquidity stop (−%)', 'num', [1, 90]], ['paper.maxHoldMin', 'Max hold (min)', 'num', [5, 10080]], ['paper.target', 'FOMO PAPER target (trades)', 'num', [5, 1000]]
   ]],
   ['EARLY EDGE · ESDB', [
-    ['edge.goodRunup', 'GOOD: Δ1h при откриване под %', 'num', [0, 1000]], ['edge.lostRunup', 'LOST: Δ1h при откриване над %', 'num', [0, 5000]], ['edge.goodMove', 'GOOD: движение до fill под %', 'num', [0, 1000]], ['edge.lostMove', 'LOST: движение до fill над %', 'num', [0, 5000]],
-    ['esdb.hitPct', 'ESDB HIT: макс. ≥ +% за 60 мин', 'num', [1, 1000]], ['esdb.sustainPct', 'ESDB SUSTAIN: ≥ +% на 60-ата мин', 'num', [1, 1000]], ['esdb.cap', 'ESDB макс. записи', 'num', [100, 20000]]
+    ['edge.goodRunup', 'GOOD: Δ1h at discovery below %', 'num', [0, 1000]], ['edge.lostRunup', 'LOST: Δ1h at discovery above %', 'num', [0, 5000]], ['edge.goodMove', 'GOOD: move to fill below %', 'num', [0, 1000]], ['edge.lostMove', 'LOST: move to fill above %', 'num', [0, 5000]],
+    ['esdb.hitPct', 'ESDB HIT: max. ≥ +% in 60 min', 'num', [1, 1000]], ['esdb.sustainPct', 'ESDB SUSTAIN: ≥ +% at minute 60', 'num', [1, 1000]], ['esdb.cap', 'ESDB max. records', 'num', [100, 20000]]
   ]]
 ];
 const cfgId = p => 'cfg_' + p.replace(/[.@]/g, '_');
@@ -2336,7 +2409,7 @@ Object.assign(UI, {
       case 'pp-export': Planner.exportCurrent(); break;
       case 'paper': {
         if (!t || !t.m) return;
-        if (S.paper.open.some(p => p.key === t.key)) { toast('Вече има отворена позиция'); return; }
+        if (S.paper.open.some(p => p.key === t.key)) { toast('A position is already open'); return; }
         if (t.entryState === 'CHASED' && !confirm('Цената е над CHASE лимита. Това е точно влизането, от което радарът пази. Да го запиша ли като MANUAL (CHASED) paper?')) return;
         if (t.decision === 'REJECT' && !confirm('Решението е REJECT (' + (t.reasons || []).join(', ') + '). Ръчен paper въпреки това?')) return;
         const p = Paper.open(t, 'manual'); if (p) { persist(true); toast(`MANUAL PAPER $${p.size} @ ${F.px(p.entry)} · SL ${F.px(p.plan.sl)} · TP1 ${F.px(p.plan.tp[0])}`, 4000); this.render(); }
@@ -2405,9 +2478,22 @@ async function boot() {
   window.addEventListener('beforeunload', () => persist(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(true); });
 }
+// Sanitized read-only selected RADAR context; no account, secrets or PAPER state.
+Object.defineProperty(window,'FOMO_QS_RESEARCH_SNAPSHOT',{configurable:false,writable:false,
+ value:()=>{const t=S.sel?S.tokens.get(S.sel):null,m=t&&t.m;
+  return Object.freeze({mode:CFG.mode,symbol:t?String(t.symbol||''):null,
+   chain:t?String(t.chain||''):null,address:t?String(t.address||''):null,
+   referencePrice:m&&Number.isFinite(m.price)&&m.price>0?m.price:null,
+   sourceTimestamp:m&&Number.isFinite(m.updated)?m.updated:null,
+   radarDecision:t?String(t.decision||'UNKNOWN'):'UNKNOWN',
+   fomoMarketVerified:false});
+ }});
 boot();
 
 </script>
+<script src="premium-demo-engine.js" defer></script>
+<script src="fomo-trade-ui.js" defer></script>
+<script src="fomo-public-signal-review.js" defer></script>
 <script src="derivatives-shadow.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+name: FOMO Bounded Read-Only External API Evidence
+on:
+  push:
+    branches:
+      - build/fomo-original-planner-spot-perps-20261119
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate fail-closed data logic
+        run: node --test tests/fomo-api-readonly-evidence.test.mjs tests/fomo-public-signal-evaluator.test.mjs
+      - name: One-shot public market context probe
+        run: node scripts/fomo-api-readonly-evidence.mjs > fomo-api-evidence.json
+      - name: Evaluate external public market activity signals (not FOMO trades)
+        run: node scripts/fomo-public-signal-evaluator.mjs > fomo-public-signal-report.json
+      - name: Verify provider discovery syntax
+        run: node --check scripts/fomo-provider-discovery.mjs
+      - name: Keyless provider health, auth gate, and SocialScan reachability
+        run: node scripts/fomo-provider-discovery.mjs > fomo-provider-discovery.json
+      - name: Upload evidence without credentials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fomo-external-context-readonly
+          path: |
+            fomo-api-evidence.json
+            fomo-provider-discovery.json
+            fomo-public-signal-report.json
+          if-no-files-found: warn
+          retention-days: 7

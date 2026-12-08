@@ -7,6 +7,10 @@ on:
       - 'premium-demo.html'
       - 'premium-demo-engine.js'
       - 'premium-demo-ui.js'
+      - 'fomo-trade-ui.js'
+      - 'fomo-public-signal-review.js'
+      - 'tests/fomo-planner-public-signal-review.mjs'
+      - 'tests/fomo-trade-planner.mjs'
       - 'tests/premium-demo.mjs'
       - 'quant-market-lab.html'
       - 'quant-market-lab.js'
@@ -26,6 +30,10 @@ on:
       - 'premium-demo.html'
       - 'premium-demo-engine.js'
       - 'premium-demo-ui.js'
+      - 'fomo-trade-ui.js'
+      - 'fomo-public-signal-review.js'
+      - 'tests/fomo-planner-public-signal-review.mjs'
+      - 'tests/fomo-trade-planner.mjs'
       - 'tests/premium-demo.mjs'
       - 'quant-market-lab.html'
       - 'quant-market-lab.js'
@@ -55,6 +63,10 @@ jobs:
           node --check quant-market-lab.js
           node --check premium-demo-engine.js
           node --check premium-demo-ui.js
+          node --check fomo-trade-ui.js
+          node --check fomo-public-signal-review.js
+          node --test tests/fomo-planner-public-signal-review.mjs
+          node --test tests/fomo-trade-planner.mjs
           node tests/derivatives-isolation.mjs
           node --test tests/quant-multivenue.mjs tests/quant-release-invariants.mjs tests/quant-protected-preview.mjs tests/premium-demo.mjs
       - uses: actions/setup-python@v5
