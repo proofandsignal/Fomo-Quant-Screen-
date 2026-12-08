@@ -10,7 +10,7 @@ import os
 import shutil
 import subprocess
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import urlopen
 from playwright.sync_api import sync_playwright, expect
@@ -437,6 +437,44 @@ def fomo_original_trade_browser(browser):
     expect(page.locator("#positionPlannerPanel")).to_be_visible()
     expect(page.locator("#fomoTradePanel")).to_be_visible()
     expect(page.locator("#fomoTradeStatus")).to_contain_text("HYPOTHETICAL ONLY")
+    expect(page.locator("#fomoPublicSignalPanel")).to_be_visible()
+    # Import the SAME schema emitted by the existing Node public market evaluator.
+    # This fixture is synthetic test evidence and MUST NOT be presented as real FOMO market data.
+    stamp=datetime.now(timezone.utc)
+    ts=stamp.isoformat()
+    provider=(stamp-timedelta(minutes=2)).isoformat()
+    token="0x6982508145454ce325ddbe47a25d4ec3d2311933"
+    report={
+        "evidence":{"capturedAt":ts,
+          "asset":{"symbol":"PEPE","chain":"ethereum","address":token},
+          "sourceEvidence":{
+            "CoinGecko":{"status":"PASS","providerAt":provider},
+            "DEXScreener":{"status":"PASS","pool":{
+              "chain":"ethereum","contract":token,
+              "pair":"0x1234567890123456789012345678901234567890",
+              "receivedAt":ts}}},
+          "crossSource":{"status":"PASS"}},
+        "publicSignal":{
+          "schema":"proofandsignal.fomo.public-market-watch.v1",
+          "classification":"WATCH","token":{"chain":"ethereum","address":token},
+          "reasonCodes":["PUBLIC_UPWARD_ACTIVITY"],
+          "metrics":{"priceUsd":.000003,"liquidityUsd":200000,"volume24hUsd":80000},
+          "policy":{"fomoInstrumentVerified":False,"fomoSignalVerified":False,
+            "paperEligible":False,"tradeAuthorized":False,"verifiedNetProfit":None}
+        }
+    }
+    page.locator("#fomoPublicReportInput").set_input_files({
+        "name":"synthetic-public-evaluator.json",
+        "mimeType":"application/json",
+        "buffer":json.dumps(report).encode("utf-8")
+    })
+    expect(page.locator("#fomoPublicReports .fomo-public-row")).to_have_count(1)
+    expect(page.locator("#fomoPublicReports")).to_contain_text("PEPE · WATCH")
+    expect(page.locator("#fomoPublicReports")).to_contain_text("FOMO UNVERIFIED")
+    page.locator("#fomoPublicMatchSelected").click()
+    expect(page.locator("#fomoPublicStatus")).to_contain_text("RADAR")
+    page.locator("#fomoPublicClear").click()
+    expect(page.locator("#fomoPublicReports .fomo-public-row")).to_have_count(0)
     assert "$" in page.locator("#fomoTradeNet").inner_text()
     assert page.locator("#fomoTradeGross").inner_text()!="—"
     page.locator("#fomoTradeScenario").select_option("perpsLong")
@@ -479,6 +517,7 @@ def fomo_original_trade_browser(browser):
     mobile.on("pageerror",lambda e:mobile_errors.append(str(e)))
     mobile.goto(address,wait_until="domcontentloaded")
     expect(mobile.locator("#fomoTradePanel")).to_be_visible()
+    expect(mobile.locator("#fomoPublicSignalPanel")).to_be_visible()
     mobile.locator("#fomoTradeScenario").select_option("perpsShort")
     expect(mobile.locator("#fomoTradeStatus")).to_contain_text("HYPOTHETICAL ONLY")
     bounds=mobile.locator("#fomoTradePanel").bounding_box()
@@ -486,7 +525,7 @@ def fomo_original_trade_browser(browser):
     assert not mobile_errors,"Original FOMO mobile app JS exceptions: "+str(mobile_errors)
     mobile.screenshot(path=str(OUT/"original-fomo-planner-mobile390.png"),full_page=True)
     mobile.close()
-    print("FOMO_ORIGINAL_PLANNER_CHROMIUM_PASS: actual original dashboard, six fixtures, Spot/Perps LONG/SHORT, stale blocked, non-tradable NET export, desktop and emulated 390px")
+    print("FOMO_ORIGINAL_PLANNER_CHROMIUM_PASS: original dashboard, Spot/Long/Short, local imported public evidence, zero FOMO trade eligibility, desktop/mobile390")
 
 def main():
     server=subprocess.Popen(["python","-m","http.server",str(PORT),"--bind","127.0.0.1"],
