@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bg">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -296,11 +296,11 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
   <a id="quantProfitLauncher" class="quant-bundle-cta" href="./quant-market-lab.html"
      aria-label="Open Market Sources and Profit Calculator, research only"
      data-research-only="true">MARKET SOURCES + PROFIT CALCULATOR <span aria-hidden="true">↗</span></a>
-  <button class="btn" data-act="scan" title="Пусни цикъл сега">SCAN NOW</button>
+  <button class="btn" data-act="scan" title="Run scan now">SCAN NOW</button>
   <button class="btn" data-act="pause" id="pauseBtn">PAUSE</button>
 </header>
 <div id="storeBanner" class="callout bad" hidden style="margin:8px 10px 0"></div>
-<section class="kpis" id="kpis" aria-label="Ключови показатели"></section>
+<section class="kpis" id="kpis" aria-label="Key metrics"></section>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 
 <main>
@@ -310,7 +310,7 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
       <div class="col">
         <div class="panel">
           <div class="ph"><i>◆</i> RADAR SCOPE <span class="r" id="radarInfo"></span></div>
-          <div class="radar-wrap"><canvas id="radar" width="300" height="300" aria-label="Радар: ринговете са етапи на pump-а, цветът е решението"></canvas></div>
+          <div class="radar-wrap"><canvas id="radar" width="300" height="300" aria-label="Radar: rings indicate pump stages; color indicates decision"></canvas></div>
           <div class="legend">
             <span><i style="background:#35f08d"></i>ALLOW PAPER</span>
             <span><i style="background:#43d9ff"></i>WATCH</span>
@@ -320,7 +320,7 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
           </div>
         </div>
         <div class="panel">
-          <div class="ph"><i>◆</i> STAGE FUNNEL <span class="r">зелено = ALLOW PAPER</span></div>
+          <div class="ph"><i>◆</i> STAGE FUNNEL <span class="r">green = ALLOW PAPER</span></div>
           <div class="pb"><div class="fun" id="funnel"></div></div>
         </div>
         <div class="panel">
@@ -333,24 +333,24 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
         <div class="panel">
           <div class="ph"><i>◆</i> LIVE SIGNALS <span class="r" id="sigInfo"></span></div>
           <div class="toolbar">
-            <input type="search" id="q" placeholder="търси символ / адрес" aria-label="Търсене" style="width:170px">
+            <input type="search" id="q" placeholder="search symbol / address" aria-label="Search" style="width:170px">
             <span id="decChips"></span>
           </div>
           <div class="scroll sig-scroll"><table class="t" id="sig"></table></div>
         </div>
         <div class="quant">
           <div class="panel">
-            <div class="ph"><i>◆</i> LIQUIDITY × Δ1H <span class="r">размер = обем 1h</span></div>
+            <div class="ph"><i>◆</i> LIQUIDITY × Δ1H <span class="r">size = 1h volume</span></div>
             <div class="pb"><canvas class="chart" id="scatter" height="230"></canvas></div>
           </div>
           <div class="panel">
             <div class="ph"><i>◆</i> RADAR SCORE DISTRIBUTION <span class="r" id="histInfo"></span></div>
             <div class="pb"><div class="hist" id="hist"></div><div class="hist-ax"><span>0</span><span>50</span><span>100</span></div>
-              <div class="hint" style="margin-top:6px">Синьо ≥ QUALIFY · зелено ≥ PAPER праг</div></div>
+              <div class="hint" style="margin-top:6px">Blue ≥ QUALIFY · green ≥ PAPER threshold</div></div>
           </div>
         </div>
         <div class="panel">
-          <div class="ph"><i>◆</i> HEAT GRID · TOP 20 BY RADAR <span class="r">зелено = силно / червено = слабо или рисково</span></div>
+          <div class="ph"><i>◆</i> HEAT GRID · TOP 20 BY RADAR <span class="r">green = strong / red = weak or risky</span></div>
           <div class="scroll"><table class="t heat" id="heat"></table></div>
         </div>
       </div>
@@ -358,12 +358,12 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
       <div class="col snapcol">
         <div class="panel">
           <div class="ph"><i>◆</i> PUMPCALL SNAPSHOT <span class="r" id="snapInfo"></span></div>
-          <div id="snap" class="snap"><div class="empty">Избери токен от таблицата или радара.</div></div>
+          <div id="snap" class="snap"><div class="empty">Select a token from the table or radar.</div></div>
         </div>
         <div class="panel" id="positionPlannerPanel">
           <div class="ph"><i>◆</i> POSITION PLANNER <span class="r">v0.3 · PAPER ONLY</span></div>
           <div class="pb">
-            <div id="ppStatus" class="pp-status">Избери token. Planner = execution/risk translation.</div>
+            <div id="ppStatus" class="pp-status">Select a token. Planner = execution/risk translation.</div>
             <div class="pp-grid">
               <label>Paper capital ($)<input id="ppCapital" type="number" min="1" step="0.01" value="10"></label>
               <label>Max net loss ($)<input id="ppRisk" type="number" min="0.10" step="0.01" value="1"></label>
@@ -469,17 +469,17 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
     </div>
   </section>
 
-  <section class="view" id="v-limits" role="tabpanel"><div class="panel"><div class="ph"><i>◆</i> ENTRY LIMITS <span class="r">активни планове · заключени при квалификация</span></div><div class="scroll" id="limits"></div></div></section>
+  <section class="view" id="v-limits" role="tabpanel"><div class="panel"><div class="ph"><i>◆</i> ENTRY LIMITS <span class="r">active plans · locked at qualification</span></div><div class="scroll" id="limits"></div></div></section>
   <section class="view" id="v-tpsl" role="tabpanel"><div id="tpsl"></div></section>
   <section class="view" id="v-missed" role="tabpanel"><div id="missed"></div></section>
   <section class="view" id="v-results" role="tabpanel"><div id="results"></div></section>
   <section class="view" id="v-esdb" role="tabpanel"><div id="esdb"></div></section>
   <section class="view" id="v-research" role="tabpanel">
     <div class="panel">
-      <div class="ph"><i>◆</i> RESEARCH & TRACKING <span class="r">проучвания, бележки, проследяване на монети</span></div>
+      <div class="ph"><i>◆</i> RESEARCH & TRACKING <span class="r">research, notes and token tracking</span></div>
       <div class="toolbar">
         <select id="rsChain" aria-label="Chain"><option>solana</option><option>base</option><option>bsc</option><option>ethereum</option></select>
-        <input type="text" id="rsAddr" placeholder="contract / mint адрес" style="width:320px" aria-label="Адрес">
+        <input type="text" id="rsAddr" placeholder="contract / mint address" style="width:320px" aria-label="Address">
         <button class="btn go" data-act="rs-add">ADD & TRACK</button>
         <span class="spacer"></span>
         <button class="btn" data-act="rs-export">EXPORT RESEARCH JSON</button>
@@ -493,11 +493,11 @@ footer{padding:10px 12px 18px;color:var(--dim);font-size:10.5px;border-top:1px s
         <div class="toolbar" id="errFilters"></div><div id="errList" class="scroll" style="max-height:620px"></div></div>
       <div class="panel"><div class="ph"><i>◆</i> BUG REPORT</div>
         <div class="pb" style="display:grid;gap:8px">
-          <label class="f">Модул<select id="bugModule"><option>LIVE SIGNALS</option><option>SCORING / ENGINE</option><option>ENTRY / TP / SL</option><option>PAPER ENGINE</option><option>EARLY SIGNAL DB</option><option>RESEARCH</option><option>API: DEXSCREENER</option><option>API: GECKOTERMINAL / COINGECKO</option><option>API: BIRDEYE</option><option>API: FOMO</option><option>UI</option></select></label>
-          <label class="f">Тежест<select id="bugLevel"><option value="ERROR">ERROR — грешен резултат / счупено</option><option value="WARN">WARN — съмнително поведение</option><option value="INFO">INFO — идея / наблюдение</option></select></label>
-          <label class="f">Какво се случи<input type="text" id="bugTitle" placeholder="напр. TP1 не се отчете, въпреки че цената мина нивото"></label>
-          <label class="f">Стъпки / контекст<textarea id="bugSteps" rows="4" placeholder="токен, време, какво очакваше"></textarea></label>
-          <div class="row"><label class="hint"><input type="checkbox" id="bugSnap" checked> приложи snapshot на избрания токен</label><span class="spacer"></span><button class="btn go" data-act="bug-save">LOG BUG</button></div>
+          <label class="f">Module<select id="bugModule"><option>LIVE SIGNALS</option><option>SCORING / ENGINE</option><option>ENTRY / TP / SL</option><option>PAPER ENGINE</option><option>EARLY SIGNAL DB</option><option>RESEARCH</option><option>API: DEXSCREENER</option><option>API: GECKOTERMINAL / COINGECKO</option><option>API: BIRDEYE</option><option>API: FOMO</option><option>UI</option></select></label>
+          <label class="f">Severity<select id="bugLevel"><option value="ERROR">ERROR — incorrect result / broken</option><option value="WARN">WARN — unexpected behavior</option><option value="INFO">INFO — idea / observation</option></select></label>
+          <label class="f">What happened<input type="text" id="bugTitle" placeholder="e.g. TP1 was not recorded despite price crossing the level"></label>
+          <label class="f">Steps / context<textarea id="bugSteps" rows="4" placeholder="token, time, expected behavior"></textarea></label>
+          <div class="row"><label class="hint"><input type="checkbox" id="bugSnap" checked> attach snapshot of selected token</label><span class="spacer"></span><button class="btn go" data-act="bug-save">LOG BUG</button></div>
         </div>
       </div>
     </div>
