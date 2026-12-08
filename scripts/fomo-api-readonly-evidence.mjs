@@ -6,6 +6,8 @@ const urls={
   cg:'https://api.coingecko.com/api/v3/simple/price?ids=pepe&vs_currencies=usd&include_last_updated_at=true',
   dex:'https://api.dexscreener.com/token-pairs/v1/ethereum/0x6982508145454ce325ddbe47a25d4ec3d2311933'
 };
+function validSigned(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=-100&&n<=100000?n:null;}
+function validCount(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isSafeInteger(n)&&n>=0?n:null;}
 function pos(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)&&n>0?n:null;}
 export function normalizeCG(raw,now){
   const c=raw?.pepe,price=pos(c?.usd),ts=Number(c?.last_updated_at);
@@ -22,6 +24,10 @@ export function normalizeDEX(raw,now){
   const p=matches[0];
   return {status:'PASS',pool:{chain:p.chainId,contract:asset.address,pair:p.pairAddress,dex:p.dexId,
     priceUsd:pos(p.priceUsd),liquidityUsd:pos(p.liquidity.usd),volume24hUsd:pos(p.volume?.h24),
+    priceChangeH1Pct:validSigned(p.priceChange?.h1),
+    priceChangeH24Pct:validSigned(p.priceChange?.h24),
+    transactionsH1Buys:validCount(p.txns?.h1?.buys),
+    transactionsH1Sells:validCount(p.txns?.h1?.sells),
     receivedAt:new Date(now).toISOString(),timestampType:'RETRIEVAL_ONLY'}};
 }
 export function compare(cg,dex){
