@@ -9,6 +9,12 @@ on:
       - 'premium-demo-ui.js'
       - 'fomo-trade-ui.js'
       - 'fomo-public-signal-review.js'
+      - 'quant-client-demo.html'
+      - 'quant-admin-demo.html'
+      - 'quant-portal-preview.js'
+      - 'quant-portal-preview.css'
+      - 'tests/fomo-marketlab-premium-portals.mjs'
+      - 'docs/FOMO_PREMIUM012_MARKETLAB_CLIENT_ADMIN_AFFILIATE_GATES_2026-12-29.md'
       - 'tests/fomo-planner-public-signal-review.mjs'
       - 'tests/fomo-trade-planner.mjs'
       - 'tests/premium-demo.mjs'
@@ -67,6 +73,8 @@ jobs:
           node --check fomo-public-signal-review.js
           node --test tests/fomo-planner-public-signal-review.mjs
           node --test tests/fomo-trade-planner.mjs
+          node --test tests/fomo-marketlab-premium-portals.mjs
+          node --check quant-portal-preview.js
           node tests/derivatives-isolation.mjs
           node --test tests/quant-multivenue.mjs tests/quant-release-invariants.mjs tests/quant-protected-preview.mjs tests/premium-demo.mjs
       - uses: actions/setup-python@v5
