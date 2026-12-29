@@ -73,7 +73,7 @@ begin
   if p_purpose is null or p_purpose not in ('product_updates','marketing_email','watchlist_monitoring') then
     raise exception 'invalid purpose' using errcode='22023';
   end if;
-  if p_enabled is null or p_notice_version is null or length(p_notice_version) < 3 or length(p_notice_version) > 80 then
+  if p_enabled is null or p_notice_version is distinct from 'fomo-2026-12-29-v1' then
     raise exception 'invalid consent evidence' using errcode='22023';
   end if;
   -- A product/marketing checkbox only records a PENDING intent. Verified double opt-in is a separate reviewed workflow.
@@ -127,8 +127,8 @@ begin
     raise exception 'admin mfa required' using errcode='42501';
   end if;
   return pg_catalog.jsonb_build_object(
-    'watchedAssets',(select count(*) from public.fomo_watch_items),
-    'watchlistUsers',(select count(distinct user_id) from public.fomo_watch_items),
+    'watchedAssets',(select count(*) from public.fomo_watch_items w where exists(select 1 from public.fomo_consent_current c where c.user_id=w.user_id and c.purpose='watchlist_monitoring' and c.status='active')),
+    'watchlistUsers',(select count(distinct w.user_id) from public.fomo_watch_items w where exists(select 1 from public.fomo_consent_current c where c.user_id=w.user_id and c.purpose='watchlist_monitoring' and c.status='active')),
     'marketingPending',(select count(*) from public.fomo_consent_current where purpose='marketing_email' and status='pending_confirmation'),
     'marketingWithdrawn',(select count(*) from public.fomo_consent_current where purpose='marketing_email' and status='withdrawn'),
     'marketingActive',0,
