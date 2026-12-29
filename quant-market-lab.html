@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="quant-preview-mode" content="synthetic">
 <meta name="color-scheme" content="dark">
-<title>FOMO Quant · Market Sources & Profit Calculator</title>
+<title>FOMO Quant Screen | Premium Market Lab — Proof & Signal</title>
 <style>
 .premium-cover{position:relative;overflow:hidden;padding:43px 36px 34px;border-radius:19px;border:1px solid #31536e;background:radial-gradient(circle at 82% 35%,#3c7aa64a,transparent 25%),radial-gradient(circle at 85% 40%,transparent 0 67px,#8be2d516 68px 70px,transparent 71px 117px,#8be2d51c 118px 120px,transparent 121px 171px,#8be2d519 172px 174px,transparent 175px),linear-gradient(135deg,#132b42,#0b1324 66%);box-shadow:0 22px 40px #0003}
 .premium-cover .intro,.premium-cover .warning{position:relative;max-width:850px}
@@ -15,16 +15,75 @@
 :root{color-scheme:dark;--bg:#070c16;--paper:#101b2b;--muted:#94a6b9;--border:#274052;--accent:#70e0d5;--blue:#8fb7ff;--text:#f3f8ff;--red:#ff9b9b;--gold:#efd49f}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0,#183547 0,transparent 36%),linear-gradient(160deg,#070d17,#111b2c);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}main{max-width:1200px;margin:auto;padding:20px 20px 65px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:30px}.brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:inherit;font-weight:750}.mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #79d6e9;border-radius:13px;background:linear-gradient(135deg,#183b5e,#143b41);font-size:21px;font-weight:900;color:var(--accent)}.brand small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}nav{display:flex;flex-wrap:wrap;gap:10px}a{color:var(--accent)}nav a{border:1px solid var(--border);color:var(--text);text-decoration:none;border-radius:11px;padding:8px 13px}nav a:hover{border-color:var(--accent)}h1{font-size:clamp(30px,5vw,54px);line-height:1.06;letter-spacing:-.035em;margin:0 0 13px}.intro{max-width:800px;color:var(--muted);margin:0 0 22px}.kicker{font-weight:800;color:var(--accent);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0 0 12px}.panel{background:linear-gradient(160deg,rgba(17,30,48,.98),rgba(9,20,33,.96));border:1px solid var(--border);border-radius:19px;padding:20px;margin:20px 0;box-shadow:0 14px 35px #0002}.warning{border-left:3px solid var(--gold);padding:13px 16px;background:#ddab4233;color:#f8e8bf;border-radius:0 12px 12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}h2{font-size:19px;margin:0 0 14px}p{margin:9px 0}.mini,small{font-size:12px;color:var(--muted)}label{font-size:12px;color:var(--muted);display:block;margin-bottom:7px;font-weight:650;letter-spacing:.025em}input,select{width:100%;background:#081625;border:1px solid #3c5268;border-radius:10px;color:var(--text);padding:11px;font:inherit;min-height:44px}input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button{cursor:pointer;background:var(--accent);color:#061826;border:0;border-radius:10px;min-height:43px;padding:10px 17px;font-weight:760}button.secondary{background:#21384a;color:var(--text);border:1px solid #436579}button:disabled{opacity:.45;cursor:not-allowed}.tablewrap{overflow:auto;border:1px solid var(--border);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:670px}thead{background:#1b3245}th,td{padding:12px 10px;text-align:left;font-size:13px;border-bottom:1px solid var(--border)}th{color:#cde0ee;font-size:11px;text-transform:uppercase;letter-spacing:.04em}td{font-variant-numeric:tabular-nums}.pill{display:inline-block;font-size:11px;border:1px solid #47847e;border-radius:30px;padding:3px 8px;color:#99e6d3}.bad{color:var(--red);border-color:#985454}.unverified{color:var(--gold);border-color:#8c7455}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:15px;background:#0a1725;border:1px solid var(--border);border-radius:14px}.stat strong{font-size:clamp(20px,3vw,31px);display:block;word-break:break-word}.stat small{display:block}.negative{color:var(--red)}.positive{color:var(--accent)}.selected{color:var(--blue);font-weight:750}footer{padding-top:30px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}@media(max-width:650px){main{padding:15px 12px 50px}.panel{padding:14px;margin:15px 0}.cards{grid-template-columns:1fr}.stat strong{font-size:26px}nav a{font-size:13px}}
 </style>
+<style>
+/* PREMIUM-012: mirrors the original FOMO Premium design without changing calculation logic. */
+:root{--bg:#060a12;--paper:#0e1a2a;--border:#243950;--accent:#75e1cf;--blue:#8eb8ff;--text:#f0f6ff;--muted:#9db1c8;--gold:#ffcc7b}
+body{background:radial-gradient(ellipse at 75% -10%,#1d3e56 0%,transparent 42%),#060a12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+main{max-width:1280px;padding-top:26px}
+header{padding:9px 0 20px;border-bottom:1px solid #253b54;margin-bottom:32px}
+.brand{font-size:15px;letter-spacing:.07em;color:#e8f4ff}
+.brand small{letter-spacing:.19em;color:#84bbc0}
+.mark{background:linear-gradient(145deg,#132f44,#0b2031);color:#75e1cf;font-size:17px;border-radius:14px;width:50px;height:50px}
+nav a{font-size:12px;font-weight:700;letter-spacing:.02em;border-color:#264761;padding:10px 12px}
+nav a.nav-current{border-color:#75e1cf;color:#75e1cf;background:#12313a}
+.panel{box-shadow:0 12px 40px #01060e3b;border-color:#233a55;background:linear-gradient(155deg,#112036,#081321)}
+.kicker{letter-spacing:.19em}
+h1{font-size:clamp(35px,5vw,60px);letter-spacing:-.05em;max-width:900px}
+.hero-head{padding:35px 0 10px}
+.hero-head h1 span{color:#75e1cf}
+.hero-columns{display:grid;grid-template-columns:1.3fr .7fr;gap:22px;align-items:center}
+.hero-frame{min-height:180px;padding:22px;border-radius:22px;border:1px solid #254b61;background:radial-gradient(circle at 75% 20%,#2c627b52,transparent 58%),linear-gradient(135deg,#10283a,#0d1930)}
+.hero-frame p{color:#aac9df}
+.hero-frame strong{font-size:28px;display:block;margin:10px 0;color:#75e1cf}
+.product-links{display:flex;flex-wrap:wrap;gap:10px;margin:17px 0}
+.product-links a{border:1px solid #396274;border-radius:10px;padding:10px 14px;text-decoration:none;color:#d9faff;font-size:13px;font-weight:800}
+.product-links a:first-child{background:#75e1cf;color:#091926;border-color:#75e1cf}
+.partner-banner{margin:24px 0 25px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;padding:24px;border:1px dashed #56857f;border-radius:19px;background:linear-gradient(110deg,#123b3a,#0f2239)}
+.partner-banner .banner-label{font-size:11px;letter-spacing:.2em;color:#99eddf;font-weight:850}
+.partner-banner h2{margin:6px 0;font-size:22px}
+.partner-banner .sponsor-note{font-size:12px;color:#b1cfda;max-width:720px}
+.partner-banner .banner-action{padding:10px 17px;border:1px solid #619f96;border-radius:12px;color:#c3e6e1;white-space:nowrap;opacity:.85}
+.preview-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:22px 0}
+.preview-card{display:block;border:1px solid #31546c;background:#0d2130;border-radius:15px;padding:18px;color:#f0f6ff;text-decoration:none}
+.preview-card strong{display:block;font-size:17px}.preview-card span{display:block;font-size:12px;margin-top:8px;color:#aac0d5}
+footer strong{color:#a7dcd6}
+@media(max-width:850px){.hero-columns,.preview-links,.partner-banner{grid-template-columns:1fr}.banner-action{justify-self:start}}
+@media(max-width:650px){header{gap:12px}nav{gap:7px}.hero-head{padding:12px 0 0}.hero-frame{min-height:120px}.partner-banner{padding:16px}}
+</style>
 </head>
 <body>
 <main>
 <header>
-<a class="brand" href="./index.html" aria-label="Back to FOMO Quant Screen"><span class="mark" aria-label="FOMO Quant geometric radar logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 50 50"><circle cx="25" cy="25" r="19" fill="none" stroke="#83e4d6" stroke-width="3"/><circle cx="25" cy="25" r="10" fill="none" stroke="#5185b7" stroke-width="2"/><path d="M25 25L38 12" stroke="#83e4d6" stroke-width="4"/><circle cx="25" cy="25" r="4" fill="#83e4d6"/></svg></span><span>FOMO QUANT SCREEN<small>Created by Proof &amp; Signal</small></span></a>
-<nav><a href="./premium-demo.html">Premium Demo</a><a href="./index.html">Advanced Research</a><a href="./index.html?mode=sim#bybitShadowPanel" aria-label="Open read-only Bybit derivatives reference panel in synthetic Quant Screen">Derivatives Reference</a><a href="#sources">Market Sources</a><a href="#calculator">Profit Calculator</a></nav>
+<a class="brand" href="./index.html" aria-label="FOMO Quant Screen original Radar home"><span class="mark" aria-hidden="true">◉</span><span>FOMO QUANT SCREEN<small>CREATED BY PROOF &amp; SIGNAL</small></span></a>
+<nav aria-label="Primary">
+<a href="./premium-demo.html">Premium Home</a>
+<a href="./index.html?mode=sim">Original Radar</a>
+<a href="./index.html?mode=sim#bybitShadowPanel" title="Legacy internal research view — NOT FOMO execution or eligibility">Legacy Reference</a>
+<a class="nav-current" href="./quant-market-lab.html" aria-current="page">Market Lab</a>
+<a href="./quant-client-demo.html">Client Portal <small>Preview</small></a>
+<a href="./quant-admin-demo.html">Admin <small>Preview</small></a>
+</nav>
 </header>
+<section class="hero-head" aria-label="FOMO ecosystem connection">
+<div class="hero-columns"><div>
+<p class="kicker">FOMO QUANT ECOSYSTEM · PREMIUM RESEARCH · SYNTHETIC ONLY</p>
+<h1>Market intelligence.<br><span>Clear decisions.</span></h1>
+<p class="intro">The Market Lab is the research and conditional cost-model companion to <strong>FOMO Quant Screen</strong>. It is not a separate trading platform. The BTC/ETH/SOL examples below are synthetic calculation fixtures, not verified instruments available in the FOMO app.</p>
+<div class="product-links"><a href="./premium-demo.html">Explore FOMO Premium</a><a href="./index.html?mode=sim">Open Original FOMO Radar</a></div>
+</div><div class="hero-frame" aria-label="Research-only status"><p>FOMO / SIGNAL → RISK → COSTS → DECISION</p><strong>Evidence before execution.</strong><p>NO LIVE DATA · NO FUNDS · NO ORDERS · NO FOMO LISTING CLAIMS</p></div></div>
+<div class="partner-banner" id="fomo-partner-slot" data-affiliate-status="pending-verification" role="complementary" aria-label="Reserved FOMO partner banner position">
+<div><span class="banner-label">FOMO PARTNER BANNER · RESERVED SLOT</span><h2>Trade on FOMO — partner placement pending</h2><p class="sponsor-note">Reserved for an approved FOMO affiliate creative and the owner's verified referral URL. No affiliate relationship, commission or trading eligibility is claimed until independently confirmed. Any active placement will be clearly labelled as an affiliate link.</p></div>
+<span class="banner-action" aria-disabled="true">Referral link pending</span>
+</div>
+<div class="preview-links">
+<a class="preview-card" href="./quant-client-demo.html"><strong>Client Portal · Interactive Preview</strong><span>Watchlisted synthetic scenarios, opt-in and withdrawal controls. No real accounts or personal data collected.</span></a>
+<a class="preview-card" href="./quant-admin-demo.html"><strong>Admin Console · Read-only Preview</strong><span>Simulated client oversight and marketing consent states. No export or campaign send permitted.</span></a>
+</div>
+<p class="mini">The two portal pages are illustrative UI prototypes only. Real accounts, stored consents, user monitoring and messages require a separate authenticated backend, privacy review and independent QA.</p>
+</section>
 <section class="premium-cover" aria-label="Quant finance simulation thematic cover">
-<p class="kicker">PUBLIC DEMO · SYNTHETIC DATA ONLY · NO EXCHANGE CONNECTIONS</p>
-<h1>Know your source.<br>Model your outcome.</h1><p><a class="premium-explore" id="lab-explore-cta" href="#sources">EXPLORE SYNTHETIC SOURCES ↗</a></p>
+<p class="kicker">REFERENCE CALCULATOR · SYNTHETIC DATA ONLY · NO EXCHANGE CONNECTIONS</p>
+<h2>Know your source. Model your outcome.</h2><p><a class="premium-explore" id="lab-explore-cta" href="#sources">EXPLORE SYNTHETIC SOURCES ↗</a></p>
 <p class="intro">Load clearly simulated BTC, ETH or SOL bid/ask prices and explore hypothetical LONG or SHORT outcomes, costs, ROI and break-even. No real exchange prices, orders, credentials, qualified PAPER trades or financial advice. No orders. No PAPER qualification.</p>
 <div class="warning"><strong>Financial controls locked.</strong> This is a draft research module, not a guaranteed-profit calculator. Top-of-book prices are not proof of fill, depth, borrowing or financing. USD and USDT are different quote assets and must not be compared or converted without verified FX evidence.</div>
 <div class="warning" style="margin-top:10px"><strong>Public demo safety mode is active.</strong> Live exchange quotes are disabled while independent market-data rights and release reviews remain pending. All example prices are fabricated and must not be used for trades.</div>
@@ -38,7 +97,7 @@
 <section class="panel" id="calculator">
 <div class="row"><div><p class="kicker">Scenario only · no orders</p><h2>Profit Calculator</h2></div><span class="pill unverified" id="calc-status">VERIFY · select source</span></div>
 <div class="grid">
-<div><label for="chosen">Quote source</label><select id="chosen"><option value="">Select synthetic source</option></select></div>
+<div><label for="chosen">Synthetic quote source</label><select id="chosen"><option value="">Select synthetic source</option></select></div>
 <div><label for="direction">Position direction</label><select id="direction"><option value="LONG">LONG</option><option value="SHORT">SHORT (hypothetical; borrowing not verified)</option></select></div>
 <div><label for="notional">Entry notional (quote currency)</label><input id="notional" type="number" min="1" max="1000000" step="any" value="1000"></div>
 <div><label for="exit">Hypothetical exit bid (LONG) / ask (SHORT)</label><input id="exit" type="number" min="0" step="any" placeholder="Set hypothetical exit"></div>
@@ -57,7 +116,7 @@
 </div>
 <div class="tablewrap" style="margin-top:14px"><table><tbody id="breakdown"><tr><td colspan="2">No calculation.</td></tr></tbody></table></div>
 </section>
-<footer>FOMO Quant Screen · Created by Proof &amp; Signal · 2026 · Research Only · <strong>Security UNKNOWN · Paper eligibility unchanged · No real funds.</strong> Source/quote exports contain no credentials. Always check venue terms, region and instrument before considering use.</footer>
+<footer>FOMO Quant Screen / Market Lab · Created by Proof &amp; Signal · 2026 · Research Only · <a href="./premium-demo.html">Premium Home</a> · <a href="./quant-client-demo.html">Client Preview</a> · <a href="./quant-admin-demo.html">Admin Preview</a> · <strong>Security UNKNOWN · Paper eligibility unchanged · No real funds.</strong> Source/quote exports contain no credentials. Always check venue terms, region and instrument before considering use.</footer>
 </main>
 <script src="./quant-market-sources.js"></script><script src="./quant-profit-calc.js"></script><script src="./quant-market-lab.js"></script>
 </body>
