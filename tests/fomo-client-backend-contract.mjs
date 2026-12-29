@@ -165,7 +165,7 @@ test('only publishable Supabase key accepted; never service_role',()=>{
 test('Supabase authentication is validated online, RLS uses SAME user JWT, never elevated key',async()=>{
  const calls=[],pub='sb_publishable_ABC123456789',fakeFetch=async(url,opts)=>{
   calls.push({url,method:opts.method,headers:opts.headers,body:opts.body});
-  return url.endsWith('/auth/v1/user')?new Response(JSON.stringify({id:A}),{status:200}):
+  return url.endsWith('/auth/v1/user')?new Response(JSON.stringify({id:A,email_confirmed_at:'2026-12-29T04:00:00Z',is_anonymous:false}),{status:200}):
   new Response(JSON.stringify([]),{status:200});
  };
  const adapters=createSupabaseAdapters({url:'https://project.supabase.co',publishableKey:pub,fetchImpl:fakeFetch});
@@ -176,6 +176,14 @@ test('Supabase authentication is validated online, RLS uses SAME user JWT, never
   assert.equal(call.headers.apikey,pub);
   assert.equal(call.headers.Authorization,'Bearer '+TA);
   assert.ok(!JSON.stringify(call).includes('service_role'));
+ }
+});
+test('real Supabase auth adapter rejects unconfirmed and anonymous accounts',async()=>{
+ const pub='sb_publishable_ABC123456789';
+ for(const user of [{id:A,email_confirmed_at:null,is_anonymous:false},{id:A,email_confirmed_at:'2026-12-29T04:00:00Z',is_anonymous:true}]){
+  const adapter=createSupabaseAdapters({url:'https://project.supabase.co',publishableKey:pub,
+   fetchImpl:async()=>new Response(JSON.stringify(user),{status:200})});
+  assert.equal(await adapter.authenticate(TA),null);
  }
 });
 test('SQL guards are RLS/auth.uid, pseudonymous admin MFA, no direct ledger write, no campaign routes',()=>{
