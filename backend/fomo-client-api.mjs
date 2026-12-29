@@ -126,7 +126,7 @@ export function createSupabaseAdapters({url,publishableKey,fetchImpl=fetch}={}){
     signal:AbortSignal.timeout(6000),redirect:'error'});
    if(resp.status===401||resp.status===403)return null;
    if(!resp.ok)throw Error('auth unavailable');
-   const user=await resp.json();return UUID.test(user?.id||'')?{id:user.id}:null;
+   const user=await resp.json();return UUID.test(user?.id||'')&&!!user.email_confirmed_at&&!user.is_anonymous?{id:user.id}:null;
   },
   async dataRequest({method,path,body,token}){
    if(path.startsWith('/')||path.includes('://')||path.includes('..'))throw Error('invalid data request path');
