@@ -23,9 +23,13 @@ const files=Object.freeze({
   '/quant-market-sources.js':'quant-market-sources.js',
   '/quant-profit-calc.js':'quant-profit-calc.js',
   '/quant-market-lab.js':'quant-market-lab.js',
-  '/derivatives-shadow.js':'derivatives-shadow.js'
+  '/derivatives-shadow.js':'derivatives-shadow.js',
+  '/quant-client-demo.html':'quant-client-demo.html',
+  '/quant-admin-demo.html':'quant-admin-demo.html',
+  '/quant-portal-preview.css':'quant-portal-preview.css',
+  '/quant-portal-preview.js':'quant-portal-preview.js'
 });
-const type=p=>p.endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8';
+const type=p=>p.endsWith('.js')?'text/javascript; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8';
 const SYNTHETIC_CSP=[
   "default-src 'none'","script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
