@@ -1,5 +1,5 @@
 """Chrome smoke for PREMIUM-012. Synthetic demo only; never use real accounts."""
-import subprocess,shutil,time
+import subprocess,shutil,time,sys
 from pathlib import Path
 from urllib.request import urlopen
 from playwright.sync_api import sync_playwright,expect
@@ -8,7 +8,7 @@ PORT=39521
 URL=f"http://127.0.0.1:{PORT}/"
 
 def main():
-    srv=subprocess.Popen(["python","-m","http.server",str(PORT),"--bind","127.0.0.1"],cwd=ROOT,
+    srv=subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--bind","127.0.0.1"],cwd=ROOT,
                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     try:
         for i in range(30):
