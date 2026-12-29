@@ -15,6 +15,11 @@ on:
       - 'quant-portal-preview.css'
       - 'tests/fomo-marketlab-premium-portals.mjs'
       - 'tests/fomo-marketlab-portals-browser.py'
+      - 'backend/fomo-client-api.mjs'
+      - 'backend/serve.mjs'
+      - 'supabase/migrations/202612290001_fomo_client_backend.sql'
+      - 'tests/fomo-client-backend-contract.mjs'
+      - 'docs/FOMO_CLIENT001_BACKEND_SECURITY_PRIVACY_GATES_2026-12-29.md'
       - 'docs/FOMO_PREMIUM012_MARKETLAB_CLIENT_ADMIN_AFFILIATE_GATES_2026-12-29.md'
       - 'tests/fomo-planner-public-signal-review.mjs'
       - 'tests/fomo-trade-planner.mjs'
@@ -75,6 +80,9 @@ jobs:
           node --test tests/fomo-planner-public-signal-review.mjs
           node --test tests/fomo-trade-planner.mjs
           node --test tests/fomo-marketlab-premium-portals.mjs
+          node --check backend/fomo-client-api.mjs
+          node --check backend/serve.mjs
+          node --test tests/fomo-client-backend-contract.mjs
           node --check quant-portal-preview.js
           node tests/derivatives-isolation.mjs
           node --test tests/quant-multivenue.mjs tests/quant-release-invariants.mjs tests/quant-protected-preview.mjs tests/premium-demo.mjs
